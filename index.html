@@ -2686,7 +2686,9 @@ function clearWorld(){
   inv=new Array(36).fill(null);armor=[null,null,null,null];craft=new Array(9).fill(null);cursor=null;
 }
 function strSeed(s){let h=7;for(const ch of s)h=Math.imul(h^ch.charCodeAt(0),16777619);return h|0}
+let swRun=0;
 function startWorld(s,md){
+  const swMe=++swRun; // a newer start cancels the older loading loop
   ready=false;showMenu('load');clearWorld();
   if(s){seed=s.seed;mode=s.mode|0;time=s.time||0;nights=s.nights|0;
     for(const k in s.mods||{}){let ar=s.mods[k];const cx=Math.floor(+k/65536)-32768;if(cx*16>=32000&&Array.isArray(ar))ar=ar.filter(p=>!(p[1]>=65&&p[1]<=74));mods.set(+k,new Map(ar))}
@@ -2711,9 +2713,10 @@ function startWorld(s,md){
   const pcx=fl(Pl.x/16),pcz=fl(Pl.z/16),list=[];
   for(let r=0;r<=3;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++)if(Math.max(Math.abs(dx),Math.abs(dz))===r)list.push([pcx+dx,pcz+dz,r]);
   let i=0;
-  const step=()=>{const t0=performance.now();
+  const step=()=>{if(swMe!==swRun)return;const t0=performance.now();
     while(i<list.length&&performance.now()-t0<30){const[cx,cz]=list[i];if(!chunkAt(cx,cz))genChunk(cx,cz);i++}
     if(i<list.length){$('loadBar').style.width=(i/list.length*70)+'%';setTimeout(step,0);return}
+    for(const[cx,cz]of list)if(!chunkAt(cx,cz))genChunk(cx,cz);
     for(const[cx,cz,r]of list)if(r<=2)buildMesh(chunkAt(cx,cz));
     $('loadBar').style.width='100%';
     ready=true;renderHotbar();renderHud(true);hideMenu();lock();
