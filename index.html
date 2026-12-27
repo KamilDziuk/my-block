@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'none'; form-action 'none'; connect-src https://0.peerjs.com wss://0.peerjs.com blob: data:">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
 <title>Kostkowo</title>
 <meta name="claude:search" content="Kostkowo to przeglądarkowa gra sandbox 3D z sześciennych bloków w stylu gier survival-craft. Gracz w widoku z pierwszej osoby zwiedza nieskończony świat z biomami, jaskiniami i rudami, kopie, buduje, uprawia pole, hoduje zwierzęta, tworzy narzędzia i zbroje, pilnuje życia, głodu i pragnienia oraz broni domu przed nocnymi napadami bandytów z łucznikami. Pikselowe tekstury, opcjonalne efekty graficzne jak shadery, ekwipunek i tryb kreatywny.">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -165,10 +169,21 @@ kbd{font:inherit;background:#12121a;padding:1px 7px;border-radius:3px;color:#ffd
       </div>
     </details>
     <details>
+      <summary>Sterowanie na telefonie</summary>
+      <div class="keys">
+        <kbd>Gałka po lewej</kbd><span>chodzenie; wychyl mocno do przodu, żeby biec</span>
+        <kbd>Przeciągnij po ekranie</kbd><span>rozglądanie</span>
+        <kbd>Dotknij</kbd><span>postaw, użyj, porozmawiaj; wroga atakuje</span>
+        <kbd>Przytrzymaj</kbd><span>kopanie</span>
+        <kbd>Kilof / Klocek</kbd><span>kop i atakuj / postaw i użyj; przytrzymaj, żeby jeść lub napiąć łuk</span>
+        <kbd>W ekwipunku</kbd><span>dotknij: podnieś lub odłóż; przytrzymaj: połowa; „Szybko”: przenieś od razu</span>
+      </div>
+    </details>
+    <details>
       <summary>Jak przetrwać</summary>
       <p class="note" style="color:#e6e8f2;font-size:15px">Zetnij drzewo (przytrzymaj lewy przycisk), w ekwipunku (E) zrób deski i stół rzemieślniczy. Na stole zrób kilof, potem wykop kamień na lepsze narzędzia. Węgiel i patyk dają pochodnie, które odstraszają potwory. Pij wodę pustą ręką, ale z jezior łatwo się zatruć: lepiej przegotuj butelkę w piecu. Jedz pieczone mięso, uprawiaj pszenicę motyką, rozmnażaj zwierzęta ich ulubioną paszą. Łóżko przesypia noc. Gdy zbudujesz dom, w nocy mogą przyjść bandyci: piechota rozbija ściany i drzwi, a łucznicy strzelają z daleka. Zrób zbroję, łuk i strzały. Bandaż zatrzymuje krwawienie. Przepisy są po lewej stronie okna rzemiosła: kliknięcie przepisu samo układa składniki.</p>
     </details>
-    <p class="note">Gra na komputer z klawiaturą i myszą. Świat zapisuje się sam w tej przeglądarce.</p>
+    <p class="note">Gra na komputer i telefon. Świat zapisuje się sam w tej przeglądarce.</p>
   </div>
 </div>
 <div id="err"></div>
@@ -582,7 +597,7 @@ const renderer=new THREE.WebGLRenderer({canvas,antialias:GQ>=1,powerPreference:'
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87c6ee);scene.fog=new THREE.Fog(0x87c6ee,50,90);
 const camera=new THREE.PerspectiveCamera(FOV,1,.1,300);camera.rotation.order='YXZ';scene.add(camera);
-function applyQuality(){renderer.setPixelRatio(GQ===0?Math.min(devicePixelRatio,1):Math.min(devicePixelRatio,GQ===2?1.75:1.5));resize();$('vig').style.display=GQ===2?'block':'none';if(typeof skyDome!=='undefined')skyDome.visible=GQ>0}
+function applyQuality(){renderer.setPixelRatio(GQ===0?Math.min(devicePixelRatio,TCH?1.35:1):Math.min(devicePixelRatio,GQ===2?1.75:1.5));resize();$('vig').style.display=GQ===2?'block':'none';if(typeof skyDome!=='undefined')skyDome.visible=GQ>0}
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
 /* atlas with mipmaps (stops distant textures from shimmering); transparent texels get the tile's mean colour so edges don't darken */
@@ -9627,6 +9642,144 @@ NETREL.add('tks');
 {const o=netShared;netShared=function(q,from){if(q.t==='tks'){if(ready){const v=q.v,s=tkShell(q.h?'player':{type:'czolg_wrogi'},v[0],v[1],v[2],v[3],v[4],v[5],q.k===1?1:0,1),l=Math.hypot(v[3],v[4],v[5])||1;netRx=1;try{sfxShot(v[0],v[1],v[2],'how');fxGlow(v[0],v[1],v[2],6,.2,0xffc060);for(let i=0;i<14;i++){const k=3+rnd()*12;fxAdd(i%2,v[0],v[1],v[2],v[3]/l*k+(rnd()-.5)*2,v[4]/l*k+(rnd()-.5)*2,v[5]/l*k+(rnd()-.5)*2,{s0:.25,s1:.7,T:.3+(i%2?0:1),dr:3,c0:i%2?0xffc050:0xd4d0c8,c1:i%2?0xd83a08:0x9a9790})}}finally{netRx=0}}return}return o.apply(this,arguments)}}
 {const o=netOnGuest;netOnGuest=function(q){if(q.t==='tkh'){tkHurt(+q.d||0);return}return o.apply(this,arguments)}}
 
+/* ================= TOUCH CONTROLS (phones and tablets) =================
+   Buttons send the same key and mouse events as a keyboard, so every tool, vehicle and weapon works. */
+var TCH=false,tcEl=null,tcB={},tcLook=null,tcJoy=null,tcHeld={},tcSneak=false,tcQuick=false,tcMore=false,tcCtx='',tcHist=false,tcSlot=null;
+const tcKey=(c,down)=>canvas.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code:c,key:c==='Space'?' ':c.replace(/^Key/,'').toLowerCase(),bubbles:true,cancelable:true}));
+const tcTapKey=c=>{tcKey(c,1);setTimeout(()=>tcKey(c,0),130)};
+const tcMouse=(b,down)=>canvas.dispatchEvent(new MouseEvent(down?'mousedown':'mouseup',{button:b,buttons:down?(b?2:1):0,clientX:innerWidth/2,clientY:innerHeight/2,bubbles:true,cancelable:true}));
+const tcWheel=d=>canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:d,bubbles:true,cancelable:true}));
+const tcBuzz=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
+/* on a slow phone the finger may be up already: let waiting touch events in first */
+const tcLate=f=>requestAnimationFrame(()=>setTimeout(f,25));
+const tcOn=()=>playing&&!ui&&!menuOpen&&!Pl.dead;
+const TCI=s=>'<svg viewBox="0 0 16 16" shape-rendering="crispEdges" fill="#fff">'+s.map(r=>'<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'"'+(r[4]?' fill="'+r[4]+'"':'')+'/>').join('')+'</svg>';
+const TCICO={
+  hit:TCI([[10,1,4,1],[9,2,5,2],[8,4,4,2],[6,6,4,2],[3,7,3,2],[5,9,3,2],[2,11,3,3,'#d9a05b'],[7,10,2,2]]),
+  use:TCI([[3,3,10,3,'#9be36b'],[3,6,10,7,'#c08a55'],[5,8,2,2,'#8a5c33'],[9,10,2,2,'#8a5c33']]),
+  jump:TCI([[7,2,2,2],[5,4,6,2],[3,6,10,2],[6,8,4,5]]),
+  down:TCI([[6,3,4,5],[3,8,10,2],[5,10,6,2],[7,12,2,2]]),
+  pause:TCI([[4,3,3,10],[9,3,3,10]]),
+  bag:TCI([[5,2,6,2],[3,4,10,10,'#c08a55'],[3,7,10,1,'#7a4f29'],[7,7,2,3,'#ffd23f']]),
+  more:TCI([[2,7,3,3],[7,7,3,3],[12,7,3,3]]),
+  fly:TCI([[7,3,2,10],[1,5,6,2],[9,5,6,2],[2,7,4,2],[10,7,4,2]]),
+  x:TCI([[3,3,2,2],[5,5,2,2],[7,7,2,2],[9,9,2,2],[11,11,2,2],[11,3,2,2],[9,5,2,2],[5,9,2,2],[3,11,2,2]])};
+function tcCss(){const s=document.createElement('style');s.textContent=`
+body.tch{overscroll-behavior:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px)}
+body.tch #game{touch-action:none}
+#tc{position:fixed;inset:0;pointer-events:none;z-index:4;display:none}
+body.tch.tcp #tc{display:block}
+#tc .b{position:absolute;pointer-events:auto;touch-action:none;display:grid;place-items:center;width:62px;height:62px;border:3px solid rgba(0,0,0,.65);border-radius:6px;background:rgba(40,44,56,.5);box-shadow:inset 0 3px 0 rgba(255,255,255,.22),inset 0 -4px 0 rgba(0,0,0,.28);font-size:13px;line-height:1.05;text-align:center;color:#fff;text-shadow:1px 1px 0 #000;padding:2px}
+#tc .b svg{width:34px;height:34px;pointer-events:none}
+#tc .b.on{background:rgba(255,210,63,.6)}
+#tc .b.t{width:46px;height:46px}#tc .b.t svg{width:26px;height:26px}
+#tcStick{position:absolute;left:calc(16px + var(--sl));bottom:calc(14px + var(--sb));width:124px;height:124px;border-radius:50%;border:3px solid rgba(0,0,0,.5);background:rgba(40,44,56,.36);pointer-events:auto;touch-action:none}
+#tcKnob{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.62);border:3px solid rgba(0,0,0,.5);pointer-events:none}
+#tcKnob.run{background:rgba(255,210,63,.9)}
+#tcMore,#tcCtx{position:absolute;pointer-events:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#tcMore .b,#tcCtx .b{position:static;height:44px;width:auto;min-width:64px;padding:2px 8px}
+#tcMore{right:calc(8px + var(--sr));top:60px;width:300px}
+#tcCtx{left:50%;transform:translateX(-50%);bottom:calc(84px + var(--sb));justify-content:center;width:calc(100vw - 400px);min-width:220px}
+#tcX{position:fixed;right:calc(8px + var(--sr));top:8px;z-index:40;width:52px;height:52px;min-height:0;margin:0;padding:8px;display:none;background:#a33;box-shadow:inset 0 -4px 0 #722,inset 0 3px 0 #d66}
+#tcQ{position:fixed;right:calc(8px + var(--sr));top:68px;z-index:40;width:52px;height:52px;min-height:0;margin:0;padding:2px;font-size:12px;display:none}
+#tcQ.on{background:#d79a1c;box-shadow:inset 0 -4px 0 #8f6410,inset 0 3px 0 #ffd76a}
+body.tch.tcu #fx{display:none}body.tch #ui .panel h3 span{display:none}body.tch.tcu #tcX{display:block}body.tch.tcs #tcQ{display:block}
+body.tch #toast{z-index:45;max-width:min(60vw,420px);font-size:14px;padding:5px 10px}
+body.tch #fx{top:60px}
+body.tch #hud{bottom:calc(4px + var(--sb));z-index:5}
+body.tch #cursor{z-index:42}
+body.tch .card{padding:14px 16px;touch-action:pan-y}
+body.tch .s:hover{filter:none}
+body.tch #ui .pn{touch-action:pan-x pan-y;padding-right:64px}
+#tcRot{position:fixed;inset:0;z-index:60;background:rgba(10,14,22,.93);display:none;place-items:center;text-align:center;padding:24px;font-size:22px}
+#tcRot button{width:auto;margin-top:18px}
+@media(orientation:portrait){body.tch.tcp:not(.tcv) #tcRot{display:grid}
+ body.tch.tcp #hud{bottom:calc(184px + var(--sb))}body.tch #tcCtx{bottom:calc(290px + var(--sb));width:96vw}body.tch #name{bottom:270px}
+ body.tch #ui .pn{flex-direction:column;padding-right:0}body.tch #ui .panel{order:3}body.tch #ui .panel:first-child{order:1}body.tch #ui .panel:last-child{order:2}body.tch #pvBox{display:none}}
+@media(max-height:520px){body.tch h1{font-size:34px}body.tch .sub{font-size:14px;margin-bottom:8px}body.tch button{font-size:17px}
+ body.tch #bar .s{width:36px;height:36px}body.tch .st img{width:14px;height:14px}body.tch .st{min-height:14px}body.tch #name{bottom:96px;font-size:16px}
+ body.tch #ui .s{width:32px;height:32px}body.tch #ui .g1{grid-template-columns:32px}body.tch #ui .g2{grid-template-columns:repeat(2,32px)}body.tch #ui .g3{grid-template-columns:repeat(3,32px)}body.tch #ui .g9{grid-template-columns:repeat(9,32px)}body.tch #ui .book{grid-template-columns:repeat(5,32px)}body.tch #ui .row{margin-bottom:4px}body.tch #ui .hb{margin-top:4px}body.tch .g9.cre{max-height:128px;margin-bottom:0!important}body.tch .book{max-height:38vh}body.tch #ui .pn{gap:7px}body.tch #ui .panel{flex:none}body.tch #ui .panel:has(.book){width:206px}body.tch #ui .panel:has(.ar):not(:has(.cre)){width:194px}body.tch #ui .panel:has(.ar):not(:has(.cre))>.row{gap:8px!important}body.tch #pvBox{display:none}body.tch .panel{padding:6px 8px}body.tch .panel h3{font-size:14px;margin:0 0 3px}}
+@media(max-width:720px){body.tch #bar .s{width:31px;height:31px}#tc .b{width:56px;height:56px}#tcStick{width:112px;height:112px}}
+`;document.head.appendChild(s)}
+function tcBtn(id,html,css,o){const b=document.createElement('div');b.className='b'+(o.t?' t':'');b.style.cssText=css||'';b.innerHTML=html;b.setAttribute('role','button');b.setAttribute('aria-label',o.n||html);
+  b.addEventListener('touchstart',e=>{e.preventDefault();e.stopPropagation();audioInit();const t=e.changedTouches[0];b._t=t.identifier;b._x=t.clientX;b._y=t.clientY;if(!o.tog)b.classList.add('on');if(o.d)o.d(b)},{passive:false});
+  b.addEventListener('touchmove',e=>{e.preventDefault();if(!o.look)return;for(const t of e.changedTouches)if(t.identifier===b._t){tcTurn(t.clientX-b._x,t.clientY-b._y);b._x=t.clientX;b._y=t.clientY}},{passive:false});
+  const end=e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===b._t){b._t=null;if(!o.tog)b.classList.remove('on');if(o.u)o.u(b)}};
+  b.addEventListener('touchend',end,{passive:false});b.addEventListener('touchcancel',end,{passive:false});if(id)tcB[id]=b;return b}
+function tcTurn(dx,dy){if(!tcOn())return;const s=.0052*SENS*(bowT>.3?.6:1)*(typeof tkZ!=='undefined'&&tkZ&&riding?.4:1);Pl.yaw-=dx*s;Pl.pitch=Math.max(-1.55,Math.min(1.55,Pl.pitch-dy*s))}
+function tcHold(b,on){if(on){if(!tcOn()||tcHeld[b])return;tcHeld[b]=1;tcMouse(b,1)}else if(tcHeld[b]){tcHeld[b]=0;tcMouse(b,0)}}
+function tcMoveKeys(x,y,run){keys.KeyW=y<-.35;keys.KeyS=y>.35;keys.KeyA=x<-.38;keys.KeyD=x>.38;keys.KeyR=!!(run&&y<-.35);$('tcKnob').classList.toggle('run',!!keys.KeyR)}
+function tcStickAt(t){const r=$('tcStick').getBoundingClientRect(),R=r.width/2;let x=(t.clientX-r.left-R)/R,y=(t.clientY-r.top-R)/R;const l=Math.hypot(x,y),k=l>1?1/l:1;$('tcKnob').style.transform='translate('+(x*k*R*.72)+'px,'+(y*k*R*.72)+'px)';if(l<.22)tcMoveKeys(0,0,0);else tcMoveKeys(x/l,y/l,l>1.15)}
+function tcStickOff(){tcJoy=null;const k=$('tcKnob');if(k){k.style.transform='';tcMoveKeys(0,0,0)}}
+/* let go of everything, for example when a window opens */
+function tcReset(){tcStickOff();tcHold(0,0);tcHold(2,0);if(tcLook){clearTimeout(tcLook.h);tcLook=null}tcSneak=false;keys.ShiftLeft=keys.Space=false;for(const k in tcB){tcB[k].classList.remove('on');tcB[k]._t=null}}
+function tcFull(){try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen){const p=d.requestFullscreen({navigationUI:'hide'});if(p&&p.then)p.then(()=>{try{const q=screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape');if(q&&q.catch)q.catch(()=>{})}catch(e){}}).catch(()=>{})}}catch(e){}}
+function tcCloseUi(){if(cmdBox)cmdClose();else if(ui)closeUI(true);else if(npcDlg)closeNpc()}
+function tcTapWorld(){const c=tMob&&MT[tMob.type]?MT[tMob.type].cls:'';const b=c==='hostile'||c==='raider'||tMob&&tMob.angry?0:2;tcMouse(b,1);setTimeout(()=>tcMouse(b,0),90)}
+function tcInit(){if(TCH)return;TCH=true;document.body.classList.add('tch');tcCss();
+  let had=false;try{had=!!localStorage.getItem('kostkowo-ust')}catch(e){}
+  if(!had){GQ=0;RD=4;uni.q.value=0;makeOffs();syncSett();saveSett()}applyQuality();
+  const el=tcEl=document.createElement('div');el.id='tc';el.innerHTML='<div id="tcStick"><div id="tcKnob"></div></div>';
+  const R=(r,b)=>'right:calc('+r+'px + var(--sr));bottom:calc('+b+'px + var(--sb))',T=r=>'right:calc('+r+'px + var(--sr));top:8px';
+  el.append(
+    tcBtn('hit',TCICO.hit,R(86,86),{n:'Kop lub atakuj',look:1,d:()=>tcHold(0,1),u:()=>tcHold(0,0)}),
+    tcBtn('use',TCICO.use,R(14,104),{n:'Postaw lub użyj',look:1,d:()=>tcHold(2,1),u:()=>tcHold(2,0)}),
+    tcBtn('jump',TCICO.jump,R(14,32),{n:'Skok',look:1,d:()=>tcKey('Space',1),u:()=>tcKey('Space',0)}),
+    tcBtn('sneak',TCICO.down,R(86,14),{n:'Skradanie',tog:1,d:b=>{if(riding||Pl.fly||sgAim||sailing){tcKey('ShiftLeft',1);b.classList.add('on');b._m=1}else{tcSneak=!tcSneak;tcKey('ShiftLeft',tcSneak);b.classList.toggle('on',tcSneak);b._m=0}},u:b=>{if(b._m)setTimeout(()=>{tcKey('ShiftLeft',0);b.classList.remove('on');tcSneak=false},140)}}),
+    tcBtn('pause',TCICO.pause,T(8),{n:'Pauza',t:1,u:()=>showMenu('pause')}),
+    tcBtn('bag',TCICO.bag,T(60),{n:'Ekwipunek',t:1,u:()=>tcKey('KeyE',1)}),
+    tcBtn('more',TCICO.more,T(112),{n:'Więcej',t:1,tog:1,d:b=>{tcMore=!tcMore;b.classList.toggle('on',tcMore);$('tcMore').style.display=tcMore?'flex':'none'}}),
+    tcBtn('fly',TCICO.fly,T(164),{n:'Latanie',t:1,tog:1,d:()=>{if(mode===1||skyCanFly()){Pl.fly=!Pl.fly;Pl.vy=0;tcSneak=false;keys.ShiftLeft=false;tcB.sneak.classList.remove('on')}}}));
+  const m=document.createElement('div');m.id='tcMore';m.style.display='none';
+  for(const[n,f]of[['Widok',()=>tcKey('Tab',1)],['Wyrzuć',()=>tcTapKey('KeyQ')],['Druga ręka',()=>{const t=inv[sel];inv[sel]=offh;offh=t;renderHotbar();S.pop()}],['Mapa',()=>tcTapKey('KeyM')],['Czat',()=>tcKey('KeyT',1)],['Komendy',()=>cmdOpen('/')]])m.append(tcBtn('',n,'',{u:f}));
+  const c=document.createElement('div');c.id='tcCtx';el.append(m,c);document.body.append(el);
+  const x=document.createElement('button');x.id='tcX';x.innerHTML=TCICO.x;x.setAttribute('aria-label','Zamknij');x.onclick=e=>{e.stopPropagation();tcCloseUi()};
+  const q=document.createElement('button');q.id='tcQ';q.className='alt';q.textContent='Szybko';q.onclick=()=>{tcQuick=!tcQuick;q.classList.toggle('on',tcQuick);toast(tcQuick?'Dotknięcie od razu przenosi przedmiot.':'Dotknięcie podnosi przedmiot, przytrzymanie bierze połowę.',2200)};
+  const r=document.createElement('div');r.id='tcRot';r.innerHTML='<div>Obróć telefon poziomo,<br>wtedy gra się najwygodniej.<br><button class="alt">Graj pionowo</button></div>';r.querySelector('button').onclick=()=>document.body.classList.add('tcv');
+  document.body.append(x,q,r);mmC.id='mmC';mmO.id='mmO';
+  const st=$('tcStick');
+  st.addEventListener('touchstart',e=>{e.preventDefault();audioInit();const t=e.changedTouches[0];tcJoy=t.identifier;tcStickAt(t)},{passive:false});
+  st.addEventListener('touchmove',e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===tcJoy&&tcOn())tcStickAt(t)},{passive:false});
+  const so=e=>{e.preventDefault();for(const t of e.changedTouches)if(t.identifier===tcJoy)tcStickOff()};st.addEventListener('touchend',so,{passive:false});st.addEventListener('touchcancel',so,{passive:false});
+  /* the world itself: drag = look, tap = use or attack, hold = dig */
+  canvas.addEventListener('touchstart',e=>{e.preventDefault();audioInit();if(!tcOn()||tcLook)return;const t=e.changedTouches[0];const L=tcLook={id:t.identifier,x:t.clientX,y:t.clientY,mv:0,dig:0,h:0};L.h=setTimeout(()=>tcLate(()=>{if(tcLook===L&&L.mv<12&&tcOn()){L.dig=1;tcBuzz(12);tcHold(0,1)}}),300)},{passive:false});
+  canvas.addEventListener('touchmove',e=>{e.preventDefault();const L=tcLook;if(!L)return;for(const t of e.changedTouches)if(t.identifier===L.id){const dx=t.clientX-L.x,dy=t.clientY-L.y;L.mv+=Math.hypot(dx,dy);L.x=t.clientX;L.y=t.clientY;if(L.mv>6)tcTurn(dx,dy)}},{passive:false});
+  const ce=can=>e=>{e.preventDefault();const L=tcLook;if(!L)return;for(const t of e.changedTouches)if(t.identifier===L.id){clearTimeout(L.h);tcLook=null;if(L.dig)tcHold(0,0);else if(!can&&L.mv<12&&tcOn())tcTapWorld()}};
+  canvas.addEventListener('touchend',ce(0),{passive:false});canvas.addEventListener('touchcancel',ce(1),{passive:false});
+  bar.addEventListener('touchstart',e=>{const s=e.target.closest('.s');e.preventDefault();if(s&&!ui)select(+s.dataset.k.split(':')[1])},{passive:false});
+  /* item windows: tap = pick up or put down, hold = half, "Szybko" = move at once */
+  const cur=t=>{cursorEl.style.left=(t.clientX-18)+'px';cursorEl.style.top=(t.clientY-52)+'px'};
+  uiEl.addEventListener('touchstart',e=>{const s=e.target.closest('.s'),t=e.changedTouches[0];cur(t);if(!s||e.touches.length>1)return;if(tcSlot)clearTimeout(tcSlot.h);const k=s.dataset.k,P=tcSlot={k,x:t.clientX,y:t.clientY,done:0,h:0},el=e.target;
+    P.h=setTimeout(()=>tcLate(()=>{if(tcSlot===P&&!P.done&&ui){P.done=1;tcBuzz(15);clickSlot(k,true,false)}}),350);
+    const mv=v=>{const q=v.changedTouches[0];cur(q);if(Math.hypot(q.clientX-P.x,q.clientY-P.y)>11){P.done=1;clearTimeout(P.h)}};
+    const en=v=>{el.removeEventListener('touchmove',mv);el.removeEventListener('touchend',en);el.removeEventListener('touchcancel',en);clearTimeout(P.h);if(tcSlot===P)tcSlot=null;if(v.cancelable)v.preventDefault();if(P.done||v.type!=='touchend'||!ui)return;P.done=1;
+      const it=k.startsWith('cr:')?{id:+k.slice(3)}:slotGet(k);clickSlot(k,false,tcQuick&&!/^(cr|r|rf):/.test(k));if(it&&cursor)toast(nameOf(it.id),1300)};
+    el.addEventListener('touchmove',mv,{passive:true});el.addEventListener('touchend',en,{passive:false});el.addEventListener('touchcancel',en)},{passive:true});
+  addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#menu button,#death button');if(b&&!b.disabled&&/^(bRes|bResp|bCont|bSurv|bCrea|bNJoin|bNHost)$/.test(b.id))tcFull()},true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&tcOn()){tcReset();if(!netOnF)showMenu('pause')}});
+  addEventListener('popstate',()=>{if(!tcHist)return;tcHist=false;if(ui||npcDlg)tcCloseUi();else if(playing)showMenu('pause')});
+  document.addEventListener('gesturestart',e=>e.preventDefault());
+  if(playing&&!document.pointerLockElement){fallback=true;lkN=9}}
+{const _lk=lock;lock=function(){if(!TCH)return _lk.apply(this,arguments);fallback=true;lkN=9;clearTimeout(lkT);playing=true;hideMenu()}}
+{const _ru=renderUI;renderUI=function(){if(!TCH)return _ru.apply(this,arguments);const q=['.cre','.book','.pn'],o=q.map(s=>{const n=s==='.pn'?uiIn:uiIn.querySelector(s);return n?[n.scrollTop,n.scrollLeft]:null});const r=_ru.apply(this,arguments);q.forEach((s,i)=>{const n=s==='.pn'?uiIn:uiIn.querySelector(s);if(n&&o[i]){n.scrollTop=o[i][0];n.scrollLeft=o[i][1]}});return r}}
+{const _co=cmdOpen;cmdOpen=function(){const r=_co.apply(this,arguments);if(TCH&&cmdBox){cmdBox.style.bottom='';cmdBox.style.top='8px';cmdBox.style.right='72px';cmdBox.firstChild.textContent='Zwykły tekst to czat. /do nick przenosi do gracza. /pomoc pokazuje komendy.';const i=cmdBox.querySelector('input'),b=document.createElement('button');i.style.width='calc(100% - 100px)';i.setAttribute('enterkeyhint','send');b.textContent='Wyślij';b.style.cssText='width:92px;margin:0 0 0 8px;padding:4px;min-height:36px;font-size:15px';b.onclick=()=>i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',code:'Enter',bubbles:true}));cmdBox.appendChild(b);i.focus()}return r}}
+/* buttons that fit what the player is using now */
+function tcCtxList(){const K=(n,c)=>[n,()=>tcTapKey(c)];if(sgAim)return[['Bliżej',()=>tcWheel(100)],['Dalej',()=>tcWheel(-100)],K('Amunicja','KeyR')];
+  if(hbOn())return[['Bliżej',()=>tcWheel(100)],['Dalej',()=>tcWheel(-100)],K('Pocisk','KeyR')];
+  if(tkOn())return[K('Pocisk','KeyR'),K('Celownik','KeyC'),K('Dym','KeyX'),K('Klakson','KeyH')];
+  const h=inv[sel];if(h&&IT[h.id]&&IT[h.id].tool==='mg'&&!riding)return[K('Przeładuj','KeyR'),['Celuj',()=>{tcSneak=!tcSneak;tcKey('ShiftLeft',tcSneak);tcB.sneak.classList.toggle('on',tcSneak)}]];return[]}
+let tcWas=false,tcT=0;
+function tcTick(dt){if(!TCH)return;const on=tcOn(),B=document.body.classList;if(on!==tcWas){tcWas=on;B.toggle('tcp',on);if(!on)tcReset();else if(!tcHist){tcHist=true;try{history.pushState({k:1},'')}catch(e){}}}
+  B.toggle('tcu',!!ui||!!npcDlg);{offEl.style.visibility=ui||menuOpen||innerHeight>innerWidth?'hidden':''}B.toggle('tcs',!!ui&&/^(inv|table|chest|furnace|creative)$/.test(ui.type));
+  if(!on||(tcT-=dt)>0)return;tcT=.2;const veh=!!(riding||sgAim||sailing),fly=mode===1||skyCanFly();tcB.fly.style.display=fly&&!veh?'':'none';tcB.fly.classList.toggle('on',!!Pl.fly);
+  const key=(sgAim?'s':hbOn()?'h':tkOn()?'t':'n')+(inv[sel]?inv[sel].id:0);if(key!==tcCtx){tcCtx=key;const c=$('tcCtx');c.innerHTML='';for(const[n,f]of tcCtxList())c.append(tcBtn('',n,'',{d:f}))}
+  if(tcB.sneak._v!==veh){tcB.sneak._v=veh;tcB.sneak.innerHTML=veh?'Wyjdź':TCICO.down}
+  const sm=innerHeight<520||innerWidth<720;for(const c of[mmC,mmO]){c.style.transformOrigin='0 0';c.style.transform=sm?'scale(.62)':''}
+  for(const h of[hbEl,tkEl])if(h&&sm){h.style.transformOrigin='50% 0';h.style.transform='translateX(-50%) scale(.68)';h.style.bottom='auto';h.style.top='2px'}}
+/* works while paused too */
+setInterval(()=>{try{tcTick(.1)}catch(e){console.warn('touch',e)}},100);
+try{if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches||/[?&#]dotyk/.test(location.search+location.hash))tcInit();else addEventListener('touchstart',tcInit,{once:true,passive:true,capture:true})}catch(e){console.warn('touch init',e)}
+if(typeof navigator.share==='function'&&TCH){const b=document.createElement('button');b.textContent='Wyślij link znajomemu';b.onclick=()=>{const u=netUrl();if(u)navigator.share({title:'Kostkowo',text:'Zagraj ze mną w Kostkowo!',url:u}).catch(()=>{})};$('bNCopy').after(b)}
 for(const k of Object.keys(IT).map(Number))if(!ALL.includes(k))ALL.push(k);
 /* ================= LOOP ================= */
 const info=$('info'),waterEl=$('water'),fxEl=$('fx');
