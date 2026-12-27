@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
-<title>Kostkowo</title>
-<meta name="claude:search" content="Kostkowo to przeglądarkowa gra sandbox 3D z sześciennych bloków w stylu gier survival-craft. Gracz w widoku z pierwszej osoby zwiedza nieskończony świat z biomami, jaskiniami i rudami, kopie, buduje, uprawia pole, hoduje zwierzęta, tworzy narzędzia i zbroje, pilnuje życia, głodu i pragnienia oraz broni domu przed nocnymi napadami bandytów z łucznikami. Pikselowe tekstury, opcjonalne efekty graficzne jak shadery, ekwipunek i tryb kreatywny.">
+<title>My Block</title>
+<meta name="claude:search" content="My Block to przeglądarkowa gra sandbox 3D z sześciennych bloków w stylu gier survival-craft. Gracz w widoku z pierwszej osoby zwiedza nieskończony świat z biomami, jaskiniami i rudami, kopie, buduje, uprawia pole, hoduje zwierzęta, tworzy narzędzia i zbroje, pilnuje życia, głodu i pragnienia oraz broni domu przed nocnymi napadami bandytów z łucznikami. Pikselowe tekstury, opcjonalne efekty graficzne jak shadery, ekwipunek i tryb kreatywny.">
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;min-width:0}
@@ -120,7 +120,7 @@ kbd{font:inherit;background:#12121a;padding:1px 7px;border-radius:3px;color:#ffd
 <div id="death"><div class="card" style="background:#3a1111"><h2>Zginąłeś!</h2><p id="cause"></p><button id="bResp">Odrodź się</button><button id="bDQuit" class="alt">Wyjdź do menu</button></div></div>
 <div id="menu">
   <div class="card">
-    <h1>Kostkowo</h1>
+    <h1>My Block</h1>
     <div id="vTitle">
       <p class="sub">Nieskończony świat z klocków. Kop, buduj, hoduj, twórz i przetrwaj noce pełne potworów i bandytów.</p>
       <button id="bCont">Kontynuuj świat</button>
@@ -9164,7 +9164,7 @@ hellMetTick=function(dt){for(let i=hellMet.length-1;i>=0;i--){const q=hellMet[i]
 {const _sw=startWorld;startWorld=function(){for(const q of hellMet)metFree(q);hellMet.length=0;return _sw.apply(this,arguments)}}
 
 /* ================= fix95: online play (two or more browsers, one shared world) ================= */
-const NETV=2,NETURL='https://kamildziuk.github.io/kostkowo/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
+const NETV=2,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
 let netPeer=null,netCode='',netMid=0,netSq=0,netMe='h',netName='',netRx=0,netKill=0,netRxB='',netAs=null,netReal0=null,netT1=0,netT2=0,netT3=0,netTT=0,netPrev=null,netNpl={},netWant=0,netTmp=[],netBq=[],netRidP=null,netChT=0,netCtS='',netCtK='',netCtMy=0,netFur=new Map(),netWk=null,netHC=null,netLast=0,netNid=new Map(),netStat='',netJoinT=0,netByI=new Map();
 const NET=new Map(); /* id -> remote player */
 const netOn=()=>!!netOnF,netR2=v=>Math.round(v*100)/100;
@@ -9779,7 +9779,7 @@ function tcTick(dt){if(!TCH)return;const on=tcOn(),B=document.body.classList;if(
 /* works while paused too */
 setInterval(()=>{try{tcTick(.1)}catch(e){console.warn('touch',e)}},100);
 try{if(matchMedia('(pointer:coarse)').matches&&!matchMedia('(any-pointer:fine)').matches||/[?&#]dotyk/.test(location.search+location.hash))tcInit();else addEventListener('touchstart',tcInit,{once:true,passive:true,capture:true})}catch(e){console.warn('touch init',e)}
-if(typeof navigator.share==='function'&&TCH){const b=document.createElement('button');b.textContent='Wyślij link znajomemu';b.onclick=()=>{const u=netUrl();if(u)navigator.share({title:'Kostkowo',text:'Zagraj ze mną w Kostkowo!',url:u}).catch(()=>{})};$('bNCopy').after(b)}
+if(typeof navigator.share==='function'&&TCH){const b=document.createElement('button');b.textContent='Wyślij link znajomemu';b.onclick=()=>{const u=netUrl();if(u)navigator.share({title:'My Block',text:'Zagraj ze mną w My Block!',url:u}).catch(()=>{})};$('bNCopy').after(b)}
 for(const k of Object.keys(IT).map(Number))if(!ALL.includes(k))ALL.push(k);
 /* ================= LOOP ================= */
 const info=$('info'),waterEl=$('water'),fxEl=$('fx');
@@ -9873,7 +9873,7 @@ function frame(now){
   renderHud();
   frames++;fpsT+=dt;if(fpsT>.5){fps=Math.round(frames/fpsT);frames=0;fpsT=0;
     let fx='';for(const n in Pl.fx)fx+=`${FXN[n]} ${Math.ceil(Pl.fx[n])} s\n`;fxEl.textContent=fx}
-  if(debug){const tod=((time%DAY)/DAY*24+6)%24;info.textContent=`Kostkowo  ${fps} FPS\nXYZ: ${Pl.x.toFixed(1)} / ${Pl.y.toFixed(1)} / ${Pl.z.toFixed(1)}\nChunk: ${fl(Pl.x/16)}, ${fl(Pl.z/16)}  (wczytane: ${chunks.size})\nBiom: ${BIOME[biomeAt(fl(Pl.x),fl(Pl.z))]}\nGodzina: ${String(fl(tod)).padStart(2,'0')}:${String(fl(tod%1*60)).padStart(2,'0')}  Noc nr ${nights}\nStwory: ${mobs.length}  Napady: ${squads.length}  Baza: ${baseScore()}\nTryb: ${mode?'kreatywny':'przetrwanie'}${Pl.fly?' (lot)':''}  Pogoda: ${weather.rain>.3?'deszcz':'pogodnie'}\nZiarno: ${seed}`}
+  if(debug){const tod=((time%DAY)/DAY*24+6)%24;info.textContent=`My Block  ${fps} FPS\nXYZ: ${Pl.x.toFixed(1)} / ${Pl.y.toFixed(1)} / ${Pl.z.toFixed(1)}\nChunk: ${fl(Pl.x/16)}, ${fl(Pl.z/16)}  (wczytane: ${chunks.size})\nBiom: ${BIOME[biomeAt(fl(Pl.x),fl(Pl.z))]}\nGodzina: ${String(fl(tod)).padStart(2,'0')}:${String(fl(tod%1*60)).padStart(2,'0')}  Noc nr ${nights}\nStwory: ${mobs.length}  Napady: ${squads.length}  Baza: ${baseScore()}\nTryb: ${mode?'kreatywny':'przetrwanie'}${Pl.fly?' (lot)':''}  Pogoda: ${weather.rain>.3?'deszcz':'pogodnie'}\nZiarno: ${seed}`}
   shadowPass();
   renderer.render(scene,camera);
   renderHand(dt);
