@@ -2593,17 +2593,25 @@ function shootBow(){
   (BT.xbow?S.click:S.bow)();if(BT.xbow)S.bow();useDur(1);renderHotbar();
 }
 /* ================= INPUT ================= */
-function lock(){if(fallback){playing=true;return}try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{if(!document.pointerLockElement&&!ui&&!Pl.dead)showMenu('pause')})}catch(e){}}
+let lkN=0,lkAt=-1e9,lkT=0;
+function lockTry(){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(lockErr)}catch(e){lockErr()}}
+function lock(){if(fallback)playing=true;lockTry()}
+/* the browser refuses for about a second after Esc, or when loading took long: try again, and on every click */
+function lockErr(){if(ui||Pl.dead||document.pointerLockElement)return;const n=performance.now();if(n-lkAt<150)return;lkAt=n;lkN++;fallback=true;playing=true;hideMenu();
+  if(lkN<4)toast('Kliknij w grę, żeby złapać mysz.',3500);else if(lkN===4)toast('Przeglądarka nie pozwala przechwycić myszy: rozglądaj się strzałkami.',5000);
+  clearTimeout(lkT);if(lkN===1)lkT=setTimeout(()=>{if(playing&&!ui&&!menuOpen&&!Pl.dead&&!document.pointerLockElement)lockTry()},1400)}
+addEventListener('blur',()=>{mouse.l=mouse.r=false;brk=null;for(const k in keys)keys[k]=false});
 document.addEventListener('pointerlockchange',()=>{
-  if(document.pointerLockElement===canvas){playing=true;hideMenu()}
+  if(document.pointerLockElement===canvas){fallback=false;lkN=0;clearTimeout(lkT);playing=true;hideMenu()}
   else{if(ui||Pl.dead||menuOpen||fallback)return;showMenu('pause')}
 });
-document.addEventListener('pointerlockerror',()=>{if(!ui&&!Pl.dead&&!document.pointerLockElement){fallback=true;playing=true;hideMenu();toast('Przeglądarka nie pozwala przechwycić myszy: rozglądaj się strzałkami.',5000)}});
+document.addEventListener('pointerlockerror',lockErr);
 addEventListener('mousemove',e=>{if(document.pointerLockElement!==canvas||ui)return;const s=.0022*SENS*(bowT>.3?.6:1);Pl.yaw-=e.movementX*s;Pl.pitch=Math.max(-1.55,Math.min(1.55,Pl.pitch-e.movementY*s))});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('mousedown',e=>{
   audioInit();
   if(!playing||ui||Pl.dead||menuOpen)return;
+  if(fallback&&!document.pointerLockElement&&lkN<4){lockTry();return}
   if(e.button===0){mouse.l=true;if(!tMob&&lbTgt){lbMelee(lbTgt)}else if(!tMob&&seaTgt){seaMelee(seaTgt)}else if(tMob&&!hbOn())attack(tMob);else if(target&&mode===1&&!(riding&&MT[riding.type].vehicle)){breakBlock(target.x,target.y,target.z);breakCD=.25;swing()}}
   else if(e.button===2){mouse.r=true;if(offDown())return;placeOrUse(true);placeCD=.28}
 });
