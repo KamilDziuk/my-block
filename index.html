@@ -594,6 +594,8 @@ each((x,y)=>P(58,x,y,(x*3+y*5)%11===0?[44,44,50]:edge(x,y)?[30,30,36]:[66,66,76]
 /* ================= THREE SETUP ================= */
 const canvas=$('game');
 const renderer=new THREE.WebGLRenderer({canvas,antialias:GQ>=1,powerPreference:'high-performance'});
+const gpuRaw=renderer.render.bind(renderer),gpuS=new THREE.Scene(),gpuC=new THREE.PerspectiveCamera(50,1,.1,10),gpuM=new THREE.Mesh(new THREE.PlaneGeometry(.001,.001),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:true}));gpuM.position.z=-5;gpuS.add(gpuM);var gpuFix=1;
+function gpuEnd(){if(!gpuFix)return;const a=renderer.autoClear;renderer.autoClear=false;renderer.clearDepth();gpuRaw(gpuS,gpuC);renderer.autoClear=a}
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87c6ee);scene.fog=new THREE.Fog(0x87c6ee,50,90);
 const camera=new THREE.PerspectiveCamera(FOV,1,.1,300);camera.rotation.order='YXZ';scene.add(camera);
@@ -10627,7 +10629,7 @@ function frame(now){
   if(debug){const tod=((time%DAY)/DAY*24+6)%24;info.textContent=`My Block  ${fps} FPS\nXYZ: ${Pl.x.toFixed(1)} / ${Pl.y.toFixed(1)} / ${Pl.z.toFixed(1)}\nChunk: ${fl(Pl.x/16)}, ${fl(Pl.z/16)}  (wczytane: ${chunks.size})\nBiom: ${BIOME[biomeAt(fl(Pl.x),fl(Pl.z))]}\nGodzina: ${String(fl(tod)).padStart(2,'0')}:${String(fl(tod%1*60)).padStart(2,'0')}  Noc nr ${nights}\nStwory: ${mobs.length}  Napady: ${squads.length}  Baza: ${baseScore()}\nTryb: ${mode?'kreatywny':'przetrwanie'}${Pl.fly?' (lot)':''}  Pogoda: ${weather.rain>.3?'deszcz':'pogodnie'}\nZiarno: ${seed}`}
   shadowPass();
   renderer.render(scene,camera);
-  renderHand(dt);
+  renderHand(dt);if(camView>0||scoping||CUTCAM)gpuEnd();
 }
 applyQuality();
 requestAnimationFrame(frame);
