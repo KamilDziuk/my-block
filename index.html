@@ -9670,8 +9670,10 @@ const krTnt=(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,[196,48,38],.09,r);if(F==='F'||F==
   let i=0;for(let r=rows-1;r>=0;r--)for(let c=0;c<cols;c++){const R2='r'+i++,q={parent:'barrel',piv:[(c-(cols-1)/2)*dx,H0+.6+r*dy,2]},k=nap?1.28:1;b(R2,[0,0,0],[4*k,4*k,15],krTnt,q);b(R2,[0,0,8.8],[3*k,3*k,3],IR);b(R2,[0,0,11.2],[1.6*k,1.6*k,2.2],nap?0x40e8f8:0x8a8c92);b(R2,[0,0,-6.4],[5.6*k,.8,4],PLK);b(R2,[0,0,-6.4],[.8,5.6*k,4],PLK);b(R2,[0,0,-8],[2.4,2.4,1.4],0x2a2624)}
   if(nap){b('body',[-9,14,-19],[2.4,22,2.4],LG);b('body',[-9,24.4,-19],[4,1.4,4],IR);b('radar',[0,3,0],[12,7,1.2],IR,{piv:[-9,37.4,-19]});for(const s of[-1,1]){b('radar',[s*6.6,3,1.4],[1.4,7,2.4],PLK);b('radar',[0,3+s*4.2,1.4],[12,1.4,2.4],PLK)}b('radar',[0,3,3],[1,1,4],IR);b('radar',[0,3,5.4],[2,2,2],0x40e8f8);b('radar',[0,-1,0],[2,3,2],IR)}
   else{b('body',[-9,14,-19],[2.2,20,2.2],LG);b('radar',[0,2,0],[9,5.4,1.2],IR,{piv:[-9,35,-19]});for(const s of[-1,1])b('radar',[0,2+s*3.2,1.2],[9,1.2,2],PLK);b('radar',[0,2,2.4],[1,1,3],IR);b('radar',[0,2,4.2],[1.6,1.6,1.6],0xff7a30);b('radar',[0,-1,0],[1.8,3,1.8],IR);b('body',[9,13,-20],[1.6,20,1.6],LG);b('body',[9,20,-15.4],[.8,7,8],0xc0382c);b('body',[9,20,-15.4],[1,2,8.1],0xe8e2d2)}
+  /* real block textures instead of painted wood */
+  for(const q of BX){const p=q.paint,s=q.s,ax=s[2]>=s[1]&&s[2]>=s[0]?'z':s[0]>s[1]?'x':0;if(!p||p===krTnt)continue;q.paint=(...a)=>(p===PLK?bkP(PLANKS):p===DRK?bkP(127):p===LG?bkP(LOG,ax):bkIron())(...a)}
   return BX};
- const A=mk(false),B2=mk(true);MSPEC.wyrzutnia=()=>({key:'wyrzutnia',legs:[],boxes:A.map(q=>Object.assign({},q))});MSPEC.wyrzutnia_n=()=>({key:'wyrzutnia_n',legs:[],boxes:B2.map(q=>Object.assign({},q))})}
+ const A=mk(false),B2=mk(true);MSPEC.wyrzutnia=()=>({key:'wyrzutnia_b',legs:[],boxes:A.map(q=>Object.assign({},q))});MSPEC.wyrzutnia_n=()=>({key:'wyrzutnia_nb',legs:[],boxes:B2.map(q=>Object.assign({},q))})}
 It(RKT,'Rakieta z TNT');It(RKTN,'Rakieta naprowadzana');It(WYR,'Wyrzutnia rakiet „Burza” (PPM na ziemi)',{one:1});It(WYRN,'Wyrzutnia naprowadzana „Sokół” (PPM na ziemi)',{one:1});
 R(RKT,4,['I','T','P'],{I:IRON,T:TNT,P:PLANKS});R(RKTN,2,[' I ','ITI',' P '],{I:IRON,T:TNT,P:PLANKS});R(WYR,1,['ITI','PPP','L L'],{I:IRON,T:TNT,P:PLANKS,L:LOG});R(WYRN,1,['III','PTP','L L'],{I:IRON,T:TNT,P:PLANKS,L:LOG});
 for(const i of[WYR,WYRN,RKT,RKTN])if(!ALL.includes(i))ALL.push(i);
@@ -11798,6 +11800,28 @@ function snCamTick(dt){if(!snCut){snSlo=1;return}if(CUTCAM!==snCut||Pl.dead||rid
 for(const n of['mousedown','touchstart'])addEventListener(n,e=>{if(!snCut||ui||menuOpen)return;e.stopImmediatePropagation();if(n==='touchstart'&&e.cancelable)e.preventDefault();snCutEnd()},{capture:true,passive:false});
 addEventListener('keydown',e=>{if(!playing||ui||menuOpen||e.repeat||!snH())return;if(e.code==='KeyV'){if(snCut)snCutEnd();fcTog();e.stopImmediatePropagation()}else if(snCut&&/^(Key[WASD]|Space|Escape)$/.test(e.code)){snCutEnd();if(e.code==='Space')e.stopImmediatePropagation()}},{capture:true});
 {const _t=tcCtxList;tcCtxList=function(){const r=_t.apply(this,arguments);if(!riding&&!sgAim&&snH()&&r)r.push(['Kamera',()=>tcTapKey('KeyV')]);return r}}
+
+/* ===== fix122: the howitzer is a little fortress on tracks, built from the game's blocks ===== */
+function hbSpec(){const D=bkP(127),W=bkP(PLANKS),LZ=bkP(LOG,'z'),LX=bkP(LOG,'x'),LY=bkP(LOG),I=bkIron(),DI=bkIron(.42),ST=bkP(109),BA=bkP(168),TN=bkP(TNT),wo=c=>bkP(WOOL,0,c),BX=[],
+  ad=(part,x,y,z,w,h,d,p,o)=>BX.push(Object.assign({part,off:[x,y,z],s:[w,h,d]},typeof p==='number'?{col:p}:{paint:p,t:[w,h,d].map(k=>Math.max(1,Math.round(k)))},o||{})),b=(...a)=>ad('body',...a),t=(...a)=>ad('turret',...a),g=(...a)=>ad('barrel',...a),
+  lk=(F,G,x,y,w,h,r)=>{nfill(G,x,y,w,h,[62,62,68],.12,r);for(let i=0;i<Math.max(w,h);i+=4)if(w>=h)rect(G,x+i,y,1,h,[104,104,110]);else rect(G,x,y+i,w,1,[104,104,110])},
+  fl9=(F,G,x,y,w,h,r)=>{wo([190,46,40])(F,G,x,y,w,h);if(F==='L'||F==='R'){const c=x+(w>>1)-2,e=y+(h>>1)-3;[[2,0],[1,1],[2,1],[0,2],[1,2],[1,3],[2,3],[3,3],[2,4],[1,5]].forEach(([i,j])=>rect(G,c+i,e+j,1,1,[250,206,60]))}};
+  b(0,0,0,34,12,64,D,{piv:[0,9,0]});b(0,7,0,36,2,60,ST);b(0,2,34,34,8,4,W);b(0,-4,33,34,4,4,I);b(0,0,-33,32,11,2,W);b(0,7,32,34,2,6,I);
+  for(const s of[-1,1]){b(s*21,-3,0,8,12,66,lk);b(s*21,-2,34.6,8,8,4,lk);b(s*21,-2,-34.6,8,8,4,lk);b(s*21.5,4.6,0,11,2.4,70,LZ);for(let i=0;i<4;i++)b(s*26.2,.6,-24+i*16,2,7,15,i%2?W:ST);
+    b(s*13,4,36.4,4,4,1.4,0xfff0b0);b(s*13,6.8,36.2,6,1.4,2.4,I);b(s*14,1,-34.4,3,2,1,0xd02818);b(s*9,-4,36,3,3,3,I);b(s*21,9.4,-22,8,8,12,s>0?bkP(CHEST):BA)}
+  b(12,10.6,20,10,6,12,bkFurn('F'));b(15,15,17,4,8,4,LY);b(-12,9.6,22,8,4,8,D);b(-12,12,26,6,2,2,0x20282c);b(0,8,-4,30,1.6,30,DI);
+  for(let i=0;i<6;i++)for(const s of[-1,1]){const n='w'+(i*2+(s>0?1:0));ad(n,0,0,0,2.4,9,9,D,{piv:[s*24.6,5,-27+i*10.8]});ad(n,s*.4,0,0,2.6,5,5,I)}
+  ad('spade',0,-6,-2,28,11,2,D,{piv:[0,12,-35]});ad('spade',0,-6,-3.4,28,2,1,I);for(let i=-1;i<=1;i++)ad('spade',i*10,-12,-3,5,4,3,I);for(const s of[-9,9])ad('spade',s,-3,0,3,9,3,LY);
+  /* tower */
+  t(0,8,-5,30,15,34,ST,{piv:[0,16,-4]});for(const s of[-1,1]){for(const z of[11.4,-21.4])t(s*14.6,8,z,4,16,4,LY);t(s*15.4,12.6,-5,2,3,30,LZ);t(s*15.6,5.4,3,2,5,5,0x1a1614);t(s*15.8,8.6,3,2,1.4,7,D);t(s*18,5,-12,5,9,14,TN);t(s*18,5,-12,5.6,1.4,14.6,I)}
+  t(0,7,14.4,26,12,4,I);t(0,7,17.4,13,11,3,DI);t(0,16.4,-5,34,2,38,D);for(const s of[-1,1])for(const z of[12,3,-6,-15,-22])t(s*15,19,z,4,4,5,ST);for(const x of[-7,2.5,10])t(x,19,12.4,5,4,3.4,ST);for(const x of[-9,0,9])t(x,19,-22.6,5,4,3.4,ST);
+  t(0,7,-24,22,12,4,W);t(0,6,-26.6,10,9,1.4,D);t(3,6,-27.6,1.4,1.4,1,0xf0be32);t(-7,18.6,-6,9,2.4,9,D);t(-7,20.2,-6,7,1,7,I);t(8,20,1,3,5,3,LY);t(8,23.4,3,4,3,9,wo([196,110,72]));t(8,23.4,7.8,3,2,.8,0x58c8e8);
+  t(11,30,-17,2,26,2,LY);t(11,38,-22.6,1,9,10,fl9);
+  /* the gun: ends at 60 */
+  g(0,0,8,9,9,14,I,{parent:'turret',piv:[0,7,17]});g(0,0,30,6,6,46,DI);for(const z of[18,28,38,47])g(0,0,z,7.6,7.6,3,z===28||z===47?wo([190,46,40]):I);g(0,5.4,13,3.4,3.4,20,LZ);g(0,5.4,3.6,5,4.6,3,I);g(0,0,54.4,10,8,7,I);g(0,0,54.4,11,4,3,D);g(0,0,58.6,7,7,2,DI);g(0,0,59.6,4,4,.6,0x0c0c0c);
+  return{key:'hb_blocks',legs:[],boxes:BX}}
+MSPEC.haubica=hbSpec;MGT.add('haubica');
+{const c=newCanvas(32),g=c.getContext('2d'),r=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)};r(1,23,28,6,'#3c3c42');for(let x=2;x<28;x+=4)r(x,24,3,4,'#8a8c94');r(1,19,28,4,'#6e5234');for(let x=1;x<29;x+=6)r(x,19,1,4,'#4c3822');r(4,9,14,10,'#8e8e90');for(const[x,y]of[[4,11],[10,11],[7,14],[13,14],[4,17],[10,17]])r(x,y,5,1,'#6a6a6e');r(4,9,2,10,'#6c5232');r(16,9,2,10,'#6c5232');r(3,8,16,2,'#4e3a24');for(const x of[3,8,13])r(x,5,3,3,'#9a9a9c');for(let i=0;i<13;i++)r(18+i,13-fl(i*.8),2,3,'#54565c');r(21,10,2,4,'#c03a30');r(28,2,4,5,'#c4c6cc');r(6,0,1,8,'#5a4228');r(7,0,5,4,'#c03a30');r(9,1,1,2,'#f8d040');iconCache[HAUB]=c}
 
 function frame(now){
   if(!netHid)requestAnimationFrame(frame);
