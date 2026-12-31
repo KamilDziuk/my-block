@@ -623,6 +623,12 @@ const FLG='vec4 flame(vec2 p,vec2 g,float sd,float tm){float tt=floor(tm*13.0)/1
 const VS=`attribute float shade;attribute vec2 light;attribute float nd;attribute vec2 wx;
 uniform vec3 sunDir;uniform float dayAmt;uniform float time;uniform float q;uniform float wind;uniform float isW;uniform float nt;uniform mat4 shMat;uniform sampler2D wvT;uniform vec4 wvO;uniform float wvOn;varying float vWv;
 varying vec2 vUv;varying float vS;varying vec2 vL;varying vec3 vW;varying float vTop;varying vec3 vN;varying vec3 vSh;varying vec2 vWx;varying float vUw;varying float vFi;
+vec2 wwp(vec2 p,float t){return p+vec2(sin(p.y*0.13+t*0.21)+0.6*sin(p.x*0.071+2.0),sin(p.x*0.11-t*0.17)+0.6*sin(p.y*0.083+1.0))*2.3;}
+vec3 wwv(vec2 p,float t){vec2 w=wwp(p,t);vec3 r=vec3(0.0);float s,e,g;
+ s=dot(w,vec2(0.506,0.209))+t*1.15;e=exp(sin(s)-1.0);r.y+=e*0.135;g=e*cos(s)*0.135;r.xz+=vec2(0.506,0.209)*g;
+ s=dot(w,vec2(0.49,0.80))+t*1.55+1.7;e=exp(sin(s)-1.0);r.y+=e*0.095;g=e*cos(s)*0.095;r.xz+=vec2(0.49,0.80)*g;
+ s=dot(w,vec2(1.68,-0.27))+t*2.1+4.1;e=exp(sin(s)-1.0);r.y+=e*0.055;g=e*cos(s)*0.055;r.xz+=vec2(1.68,-0.27)*g;
+ s=dot(w,vec2(-0.7,2.4))+t*2.6+0.6;e=exp(sin(s)-1.0);r.y+=e*0.03;g=e*cos(s)*0.03;r.xz+=vec2(-0.7,2.4)*g;return r;}
 void main(){vFi=0.0;vUv=uv;vS=shade;vL=light;vWx=wx;
  vUw=step(19.5,nd);float nd2=nd-vUw*20.0;float base=nd2>9.5?nd2-10.0:nd2;
  vec3 n=vec3(0.0,1.0,0.0);
@@ -633,7 +639,7 @@ void main(){vFi=0.0;vUv=uv;vS=shade;vL=light;vWx=wx;
   float ph=time*1.7+p.x*0.7+p.z*0.5;
   if(nd2>9.5)p+=vec3(sin(ph),sin(ph*1.3)*0.5,cos(ph*0.9))*0.03*wind;
   else if(base>5.5&&base<6.5)p.xz+=vec2(sin(ph),cos(ph*1.1))*0.08*wind*uv.y;
-  if(isW>0.5&&wx.x>10.0)vTop=1.0;else if(isW>0.5&&base>2.5&&base<3.5){p.y+=sin(p.x*0.42+p.z*0.18+time*1.15)*0.055+sin(p.x*1.3+time*1.9)*0.03+cos(p.z*1.1+time*1.4)*0.03+sin((p.x-p.z)*0.9+time*2.6)*0.015-0.075;vTop=1.0;}
+  if(isW>0.5&&wx.x>10.0)vTop=1.0;else if(isW>0.5&&base>2.5&&base<3.5){p.y+=wwv((modelMatrix*vec4(p,1.0)).xz,time).y-0.2;vTop=1.0;}
  }else if(isW>0.5&&base>2.5&&base<3.5)vTop=1.0;
  if(isW<0.5&&base>5.5&&abs(floor(uv.x*nt)-76.0)<0.5){vFi=1.0;p.y+=uv.y*0.45;p.xz+=vec2(sin(time*3.1+p.x*2.0),cos(time*2.7+p.z*2.0))*0.05*uv.y;}
  vWv=0.0;
@@ -662,6 +668,12 @@ float caus(vec2 p){float tt=time*0.55;vec2 w=p+vec2(vn(p*1.3+tt),vn(p*1.3-tt+3.1
  float a=abs(sin(w.x*3.1+tt*1.3)+sin(w.y*2.7-tt*1.1));float b=abs(sin((w.x+w.y)*2.3-tt*0.9)+sin((w.x-w.y)*2.9+tt*1.2));
  return pow(1.0-clamp(min(a,b)*0.75,0.0,1.0),5.0);}
 ${FLG}
+vec2 wwp(vec2 p,float t){return p+vec2(sin(p.y*0.13+t*0.21)+0.6*sin(p.x*0.071+2.0),sin(p.x*0.11-t*0.17)+0.6*sin(p.y*0.083+1.0))*2.3;}
+vec3 wwv(vec2 p,float t){vec2 w=wwp(p,t);vec3 r=vec3(0.0);float s,e,g;
+ s=dot(w,vec2(0.506,0.209))+t*1.15;e=exp(sin(s)-1.0);r.y+=e*0.135;g=e*cos(s)*0.135;r.xz+=vec2(0.506,0.209)*g;
+ s=dot(w,vec2(0.49,0.80))+t*1.55+1.7;e=exp(sin(s)-1.0);r.y+=e*0.095;g=e*cos(s)*0.095;r.xz+=vec2(0.49,0.80)*g;
+ s=dot(w,vec2(1.68,-0.27))+t*2.1+4.1;e=exp(sin(s)-1.0);r.y+=e*0.055;g=e*cos(s)*0.055;r.xz+=vec2(1.68,-0.27)*g;
+ s=dot(w,vec2(-0.7,2.4))+t*2.6+0.6;e=exp(sin(s)-1.0);r.y+=e*0.03;g=e*cos(s)*0.03;r.xz+=vec2(-0.7,2.4)*g;return r;}
 float wln(vec2 p){float tt=time*0.5;vec2 w=p+vec2(sin(p.y*1.9+tt)+0.5*sin(p.x*0.7+p.y*2.9),sin(p.x*1.6-tt*1.1)+0.5*sin(p.y*0.8-p.x*2.3+tt*0.7))*0.7;float a=abs(sin(w.x*2.6+tt)+sin(w.y*2.3-tt));float v=1.0-min(a*0.8,1.0);v*=v;return v*v*v;}
 void main(){vec4 t=texture2D(map,vUv,-.85);
  if(vFi>0.5){vec4 F9=flame(floor(vec2(clamp(vUv.x*nt-76.0,0.0,0.999)*16.0,clamp(vUv.y,0.0,0.999)*23.0)),vec2(16.0,23.0),hs(floor(vW.xz)),time);if(F9.a<0.5)discard;gl_FragColor=vec4(mix(F9.rgb,fogC,smoothstep(fogN,fogF,length(vW-cameraPosition))*0.8),1.0);return;}
@@ -715,7 +727,9 @@ void main(){vec4 t=texture2D(map,vUv,-.85);
   c=mix(c,skyR,clamp(frw*(w*0.35+pd*0.75),0.0,0.85));
   c+=sunCol*pow(max(dot(rf,sunDir),0.0),70.0)*pd*smoothstep(0.4,0.8,dayAmt)*smoothstep(0.15,0.35,sunDir.y)*sh*0.35;} if(isW>0.5&&q>0.5&&portF<0.5){
   float lo=smoothstep(12.0,34.0,d);vec2 wp=mix(floor(vW.xz*12.0)/12.0,vW.xz,lo);float rw=1.0+wet*3.0;float fw=step(10.0,vWx.x);
-  vec3 nn=normalize(vec3(sin(wp.x*1.7+time*1.9)*0.08+sin(wp.y*2.3-time*1.3)*0.05+sin((wp.x+wp.y)*4.1+time*2.7)*0.03+sin(wp.x*9.0-wp.y*7.0+time*5.0)*0.015*rw,1.0,cos(wp.y*1.5+time*1.4)*0.08+cos(wp.x*3.3-time*2.1)*0.04+cos(wp.y*8.0+wp.x*6.0-time*4.6)*0.015*rw));
+  vec3 wv9=wwv(wp,time);float wq9=vn(wp*0.21+vec2(time*0.05,-time*0.04));vec2 dt9=vec2(0.0);{vec2 w9=wp+vec2(vn(wp*0.7+time*0.2),vn(wp*0.7+vec2(5.3,time*0.24)))*1.5;float g9=(0.35+0.9*wq9)*(1.0-0.75*lo)*(0.8+0.5*wet);
+   dt9+=vec2(3.4,1.9)*cos(dot(w9,vec2(3.4,1.9))+time*3.1)*0.016;dt9+=vec2(-2.9,5.1)*cos(dot(w9,vec2(-2.9,5.1))+time*3.9)*0.011;dt9+=vec2(8.3,-3.1)*cos(dot(w9,vec2(8.3,-3.1))+time*4.8)*0.008*rw;dt9*=g9;}
+  vec3 nn=normalize(vec3(-wv9.x*(1.0-0.45*lo)-dt9.x,1.0,-wv9.z*(1.0-0.45*lo)-dt9.y));
   if(vTop<0.5)nn=vec3(0.0,1.0,0.0);
   vec2 wg=vec2(0.0);float wf=0.0;if(wvOn>0.5&&vWv>0.99){vec4 wt=texture2D(wvT,(vW.xz-wvO.xy)/wvO.z);wg=(wt.xy*255.0-128.0)/127.0;wf=wt.a;nn=normalize(nn-vec3(wg.x,0.0,wg.y)*1.35);}
   vec3 rf=reflect(vd,nn);rf.y=abs(rf.y);
@@ -725,10 +739,11 @@ void main(){vec4 t=texture2D(map,vUv,-.85);
   vec3 deep=mix(vec3(0.02,0.11,0.22),vec3(0.06,0.34,0.38),shl*shl)*lc*1.35;
   vec3 body=mix(c*vec3(0.55,0.85,0.95),deep,mix(0.7,0.35,shl));
   c=mix(body,skyR,clamp(fr*vTop*1.1,0.0,0.95));
-  float sp=pow(max(dot(rf,sunDir),0.0),220.0)*3.0+pow(max(dot(rf,sunDir),0.0),24.0)*0.15;
+  float sp=pow(max(dot(rf,sunDir),0.0),260.0)*3.0*(0.25+1.5*step(0.52,hs(floor(wp*8.0)+floor(time*7.0))))+pow(max(dot(rf,sunDir),0.0),24.0)*0.15;
   c+=sunCol*sp*dayAmt*vTop*sh*(1.0-wet*0.7);
   a=mix(clamp(a+0.12+(0.12-0.34*shl)*vTop,0.0,1.0),0.97,fr*vTop);
-  if(vTop>0.5&&vd.y<0.0&&fw<0.5){float wl=wln(wp*0.42+vec2(time*0.05,-time*0.03));wl=floor(wl*3.0+0.3)*0.3333;c+=vec3(0.32,0.52,0.6)*lc*wl*(0.27-0.13*lo)*(1.0-fr*0.6);a=min(1.0,a+wl*0.12);}
+  if(vTop>0.5&&vd.y<0.0&&fw<0.5){float hh=(wv9.y-0.15)*7.0;hh=mix(floor(hh*5.0+0.5)*0.2,hh,lo);float cu=max(hh,0.0);c*=1.0+clamp(hh,-1.0,1.0)*0.13;c+=vec3(0.10,0.30,0.30)*lc*cu*(0.34+0.3*wq9)*(1.0-fr);
+   float wc=smoothstep(0.62,1.15,hh+(wq9-0.5)*0.9+wet*0.35)*smoothstep(0.45,0.7,vn(wp*vec2(2.1,3.7)+vec2(time*0.3,0.0)))*(1.0-shl);wc=mix(floor(wc*3.0+0.4)*0.3333,wc,lo);c=mix(c,vec3(0.86,0.95,1.02)*max(lc,vec3(0.1)),wc*0.55);a=min(1.0,a+wc*0.3);}
   if(wet>0.12){if(vTop>0.5&&vd.y<0.0&&d<36.0){float rg=0.0;{vec2 rp2=wp*1.5;vec2 ci=floor(rp2);float h0=hs(ci),ph=time*1.3+h0*7.0;vec2 ce=ci+0.3+0.4*vec2(hs(ci+floor(ph)),hs(ci-floor(ph)));float r2=fract(ph);rg+=(1.0-step(0.075,abs(length(rp2-ce)-r2*0.42)))*(1.0-r2);}c+=vec3(0.75,0.88,1.0)*lc*rg*0.45*(1.0-lo);}}
   if(vTop>0.5&&vd.y>0.0){float wn=smoothstep(0.58,0.72,vd.y+(nn.x+nn.z)*0.55);vec3 up=mix(skyTop,vec3(0.8,0.95,1.0),0.35)*max(day,0.12)*1.15+sunCol*pow(mu,60.0)*0.9*dayAmt;c=mix(vec3(0.05,0.24,0.42)*max(day,0.12)*(0.95+0.42*wln(wp*0.5)),up,wn);a=mix(0.93,0.5,wn);}
   c*=1.0+clamp(dot(wg,vec2(0.75,0.55))*1.5,-0.38,0.6);
@@ -2610,7 +2625,7 @@ function placeOrUse(first){
   const id=IT[h.id]&&IT[h.id].blk?vbPlace(IT[h.id]):h.id;
   if(CRS[id]&&id!==TORCH&&!VBS.has(id)&&!GRASSY.has(get(x,y-1,z)))return false;
   if(id===TORCH&&!SOL[tb])return false;
-  if(CRS[id]&&cur===WATER)return false;
+  if(CRS[id]&&LIQW[cur])return false;
   if(id>=205&&id<=215&&!mechFits(x,y,z,id))return false;
   if(SOL[id]&&overlapsEnt(x,y,z))return false;
   if(DCLOS.has(id)){if(get(x,y+1,z)!==AIR||overlapsEnt(x,y+1,z))return false;setBlock(x,y+1,z,id)}
@@ -11595,7 +11610,7 @@ function wvHull(s,dt){if(!s.vox||s.sink>2.4)return;if(!s.wq||s.wqN!==s.vox.size)
   if(wvBig>0&&!s.sink){const gx=(hx1-hx0)/(2*ex),gz=(hz1-hz0)/(2*ez),k=-dt*3.2,mx=(gx*c+gz*n)*k,mz=(-gx*n+gz*c)*k;if((Math.abs(mx)+Math.abs(mz))>1e-4&&!shipHits(s,s.x+mx,s.z+mz,s.yaw)){s.x+=mx;s.z+=mz}const pu=Math.abs(gx)+Math.abs(gz);s.wsl=(s.wsl||0)-dt;if(pu>.16&&s.wsl<=0){s.wsl=.5;const q=s.wq[fl(rnd()*s.wq.length)],w=q&&shipW(s,q[0]);if(w){for(let i=0;i<(perfLow?4:12);i++)fxAdd(1,w.x+(rnd()-.5)*1.4,SEA+1,w.z+(rnd()-.5)*1.4,(rnd()-.5)*3,3+rnd()*3.5,(rnd()-.5)*3,{s0:.2,s1:.1,T:.9,g:14,c0:0xffffff,c1:0xb8daf0});at(w.x,SEA+1,w.z,()=>{snd('n',420,.5,.22,140);snd('triangle',95,.5,.12,60)})}}}
   if(s.wox===undefined){s.wox=s.x;s.woz=s.z;return}const vx=(s.x-s.wox)/Math.max(dt,.004),vz=(s.z-s.woz)/Math.max(dt,.004);s.wox=s.x;s.woz=s.z;const fx=s.F[0]*c+s.F[1]*n,fz=-s.F[0]*n+s.F[1]*c;let v=vx*fx+vz*fz;if(Math.abs(v)>14)v=0;s.wv=(s.wv||0)+(v-(s.wv||0))*Math.min(1,dt*6);v=s.wv;const T=time*1.1+(s.x*0+s.vox.size%7),bob=Math.cos(T)*.035+(s.whtv||0)*.12,av=Math.abs(v),big=Math.min(1.5,.55+Lh/22);
   if(av<.12&&Math.abs(bob)<.01)return;const rr=(s.wt1v||0)*.16,rl=(s.wt2v||0)*.16;
-  const lwx=-s.F[1]*c+s.F[0]*n,lwz=s.F[1]*n+s.F[0]*c,sv=v<0?-1:1;for(const[p,a]of s.wq){const la=Math.sign(-p.x*s.F[1]+p.z*s.F[0]),of=a*sv>.15?la*(.7+rnd()*.7):0,wx=s.x+p.x*c+p.z*n+lwx*of,wz=s.z-p.x*n+p.z*c+lwz*of,i=fl((wx-wvX)*2),j=fl((wz-wvZ)*2);if(i<2||j<2||i>WVF-3||j>WVF-3)continue;const o=j*WVF+i;if(!wvMf[o])continue;const e=Math.sign(a)*a*a,f=(v*e*1.05*big-bob*1.1-(p.z*-rr+p.x*rl)*.7)*dt;for(const q of[o,o+1,o-1,o+WVF,o-WVF])if(wvMf[q]&&Math.abs(wvA[q])<.42)wvA[q]+=f;if(av>1){const w=a*Math.sign(v);if(w>.15){const q=av*dt*(w>.6?1.5:.7)*rnd();wvFo[o]=Math.min(1,wvFo[o]+q);wvFo[o+1]=Math.min(1,wvFo[o+1]+q*.7);wvFo[o+WVF]=Math.min(1,wvFo[o+WVF]+q*.7)}else if(w<-.8){wvFo[o]=Math.min(1.1,wvFo[o]+av*dt*.8);wvFo[o+1]=wvFo[o]}else wvFo[o]=Math.min(.6,wvFo[o]+av*dt*.07)}}
+  const lwx=-s.F[1]*c+s.F[0]*n,lwz=s.F[1]*n+s.F[0]*c,sv=v<0?-1:1;for(const[p,a]of s.wq){const la=Math.sign(-p.x*s.F[1]+p.z*s.F[0]),of=a*sv>.15?la*(.7+rnd()*.7):0,wx=s.x+p.x*c+p.z*n+lwx*of,wz=s.z-p.x*n+p.z*c+lwz*of,i=fl((wx-wvX)*2),j=fl((wz-wvZ)*2);if(i<2||j<2||i>WVF-3||j>WVF-3)continue;const o=j*WVF+i;if(!wvMf[o])continue;const e=Math.sign(a)*a*a,f=(v*e*1.55*big-bob*1.1-(p.z*-rr+p.x*rl)*.7)*dt;for(const q of[o,o+1,o-1,o+WVF,o-WVF])if(wvMf[q]&&Math.abs(wvA[q])<.7)wvA[q]+=f;if(av>1){const w=a*Math.sign(v);if(w>.15){const q=av*dt*(w>.6?1.5:.7)*rnd();wvFo[o]=Math.min(1,wvFo[o]+q);wvFo[o+1]=Math.min(1,wvFo[o+1]+q*.7);wvFo[o+WVF]=Math.min(1,wvFo[o+WVF]+q*.7)}else if(w<-.8){wvFo[o]=Math.min(1.1,wvFo[o]+av*dt*.8);wvFo[o+1]=wvFo[o]}else wvFo[o]=Math.min(.6,wvFo[o]+av*dt*.07)}}
   wvAct=Math.max(wvAct,av>.3?8:3);if(av>2.4&&rnd()<dt*av*3&&!perfLow){const a=R0[v>0?1:0],w=shipW(s,{x:s.F[0]*a,y:0,z:s.F[1]*a}),sd=rnd()<.5?1:-1;fxAdd(1,w.x,SEA+.95,w.z,-fz*sd*(1+rnd()*1.6)+vx*.35,1.6+rnd()*2.2,fx*sd*(1+rnd()*1.6)+vz*.35,{s0:.14,s1:.07,T:.7,g:12,c0:0xffffff,c1:0xc4e0f2})}}
 /* swimmers and animals leave rings too */
 function wvSwim(o,x,y,z,vx,vz,r,dt){const b=LIQW[get(fl(x),fl(y+.2),fl(z))];if(!b||y>SEA+1||y<SEA-1.3)return;const s=Math.hypot(vx,vz);o.wvT=(o.wvT||0)-dt*(1+s*1.6);if(o.wvT<=0){o.wvT=1;const k=s||1;wvDrop(x+vx/k*.35,z+vz/k*.35,.55+r*.4,.03+Math.min(.13,s*.032));if(s>1.6)wvFoam(x-vx/k*.4,z-vz/k*.4,.7,.3)}}
@@ -11736,7 +11751,7 @@ function fmTick(dt){fmInit();fmN=0;const E9=CUTCAM||camera.position,t=performanc
   if(Pl.fireT>0&&!Pl.dead&&(CUTCAM||typeof view3!=='undefined'&&view3||plM.g&&plM.g.visible)){const y=yw(Pl.x,Pl.z);fmAdd(Pl.x+Math.sin(y)*.36,Pl.y,Pl.z+Math.cos(y)*.36,.95,1.5,y,.31,1);fmAdd(Pl.x-Math.sin(y)*.3,Pl.y,Pl.z-Math.cos(y)*.3,1.05,2,y,.73,1)}
   for(const p of wkL){if(!(p.fire>0)||fmN>FMN-60)continue;const P=p.o.position,s=Math.min(1.5,.3+Math.cbrt(p.D[0]*p.D[1]*p.D[2])*.95)*Math.min(1,p.fire);fmAdd(P.x,P.y-.05,P.z,s,s*1.25,yw(P.x,P.z),fmSd(p.D[0],p.T,1),1)}
   for(const w of wkF){const y=yw(w.x,w.z),s=w.k==='g'?1:2.1;fmAdd(w.x,w.y+w.D.cy-.2,w.z,s,s*1.3,y,.2,1);fmAdd(w.x-w.vx*.03,w.y+w.D.cy+.3,w.z-w.vz*.03,s*.8,s,y,.6,1)}
-  for(const e of wkE){if(e.jet)continue;const k=Math.min(1,e.t/3);for(let i=0;i<3;i++){const a=fmSd(i,1,e.x)*6.28,x=e.x+Math.cos(a)*e.r*.45*(i>0),z=e.z+Math.sin(a)*e.r*.45*(i>0);let Y=fl(e.y+1);for(let q=0;q<5&&!SOL[get(fl(x),Y-1,fl(z))];q++)Y--;fmAdd(x,Y,z,(1.5-i*.25)*k,(1.7-i*.3)*k,yw(x,z)+(i-1)*.5,i*.3+.1,1)}}
+  for(const e of wkE){if(e.jet)continue;const k=Math.min(1,e.t/3);for(let i=0;i<3;i++){const a=fmSd(i,1,e.x)*6.28,x=e.x+Math.cos(a)*e.r*.45*(i>0),z=e.z+Math.sin(a)*e.r*.45*(i>0);let Y=fl(e.y+1);for(let q=0;q<5&&!SOL[get(fl(x),Y-1,fl(z))];q++)Y--;if(LIQW[get(fl(x),Y,fl(z))]||LIQW[get(fl(x),Y-1,fl(z))])continue;fmAdd(x,Y,z,(1.5-i*.25)*k,(1.7-i*.3)*k,yw(x,z)+(i-1)*.5,i*.3+.1,1)}}
   for(const q of fmBq){fmAdd(q[0],q[1],q[2],q[3],q[4],q[5]===-9?yw(q[0],q[2]):q[5],q[6],q[7])}
   fmM.visible=fmN>0;fmM.geometry.instanceCount=fmN;if(fmN)fmA.o.needsUpdate=fmA.s.needsUpdate=true;fmFace(dt)}
 /* flames that lick the edge of the screen when you burn */
@@ -11908,6 +11923,39 @@ function skyVar(S2,B,F){const rr=skyRng(S2.seed*3+977),K=svKit(B,F,rr),{x:cx,z:c
     const g=w===1?21:25;for(const[a,b]of[[0,-g],[0,g],[-g,0],[g,0]]){post(cx+a+(a?0:2),cz+b+(b?0:2));post(cx+a-(a?0:2),cz+b-(b?0:2));if(w<3)for(let q=-2;q<=2;q++)B(cx+a+(a?0:q),y+5,cz+b+(b?0:q),P[3])}}
   rim(R-1.5);return true}
 const CRATE9=S2=>S2.hell?EMBER:SKY_LAMP;
+
+/* ===== fix124: fire goes out in water, ships plough a real wake ===== */
+const fwN=(x,y,z)=>{if(LIQW[get(x,y,z)])return true;for(const d of N6)if(LIQW[get(x+d[0],y+d[1],z+d[2])])return true;return false};
+{const _s=setBlock;setBlock=function(x,y,z,t){if(t===FIRE){if(fwN(x,y,z)){if(!netG&&get(x,y,z)===FIRE){fires.delete(posKey(x,y,z));return _s.call(this,x,y,z,AIR)}if(rnd()<.4&&Math.hypot(x-Pl.x,z-Pl.z)<40)try{wfSteam(x+.5,y+.5,z+.5,2)}catch(e){}return}
+    const r=_s.apply(this,arguments);if(!netG&&!fires.has(posKey(x,y,z)))fires.set(posKey(x,y,z),{x,y,z,t:5+rnd()*6});return r}
+  const r=_s.apply(this,arguments);if(LIQW[t]&&fires.size)for(const d of N6)if(get(x+d[0],y+d[1],z+d[2])===FIRE){fires.delete(posKey(x+d[0],y+d[1],z+d[2]));_s.call(this,x+d[0],y+d[1],z+d[2],AIR)}return r}}
+{const _s=startBurn;startBurn=function(x,y,z){return fwN(x,y,z)?false:_s.apply(this,arguments)}}
+const fwHot=c=>{const r=c>>16&255,b=c&255;return r>=200&&b<195&&r-b>60};
+{const _f=fxAdd;fxAdd=function(k,x,y,z,vx,vy,vz,o){const hot=k===1&&o&&fwHot(o.c0);if(hot&&LIQW[get(fl(x),fl(y),fl(z))]){if(rnd()<.25)_f(1,x,y,z,vx*.1,.9,vz*.1,{s0:.06,s1:.1,T:.7,c0:0xe8f8ff,c1:0xa8d4f0});return}const n=bfxP.length;_f.apply(this,arguments);if(hot&&bfxP.length>n)bfxP[n].fy=1}}
+{const _s=spawnParts;spawnParts=function(x,y,z,n,o){if(o&&o.color!==undefined&&fwHot(o.color)&&ready&&LIQW[get(fl(x),fl(y),fl(z))])return;return _s.apply(this,arguments)}}
+{const _f=fmAdd;fmAdd=function(x,y,z){if(LIQW[get(fl(x),fl(y+.22),fl(z))])return;return _f.apply(this,arguments)}}
+function skDrop(x,y,z,vx,vy,vz,s,T,l){const n=bfxP.length;fxAdd(0,x,y,z,vx,vy,vz,{s0:s,s1:s*.55,T,g:10,c0:0xffffff,c1:0xdceefa,l});if(bfxP.length>n)bfxP[n].wd=1}
+function fwTick(){for(const p of bfxP)if(p.wd){if(p.y<SEA+.6&&p.vy<0)p.t=p.T}else if(p.fy&&p.y<SEA+1&&p.y>SEA-3&&LIQW[get(fl(p.x),fl(p.y),fl(p.z))])p.t=p.T}
+/* the wake: every half metre the hull leaves a point; two arms of foam and a ridge run outwards from it, churned water stays behind the stern */
+const skT=7;
+function skRidge(x,z,h){const i=fl((x-wvX)*2),j=fl((z-wvZ)*2);if(i<2||j<2||i>WVF-3||j>WVF-3)return;const o=j*WVF+i;if(wvMf[o]&&Math.abs(wvA[o])<.8)wvA[o]+=h}
+function skFoam(x,z,r,a,cap){const cx=(x-wvX)*2,cz=(z-wvZ)*2,Q=r*2;for(let j=Math.max(1,fl(cz-Q));j<=Math.min(WVF-2,cz+Q);j++)for(let i=Math.max(1,fl(cx-Q));i<=Math.min(WVF-2,cx+Q);i++){const o=j*WVF+i;if(!wvMf[o]||wvFo[o]>=cap)continue;const d=((i+.5-cx)**2+(j+.5-cz)**2)/(Q*Q);if(d<1)wvFo[o]=Math.min(cap,wvFo[o]+a*(1-d))}}
+function skShip(s,dt){if(!s.vox||s.sink||dt<=0)return;const c=Math.cos(s.yaw),n=Math.sin(s.yaw),fx=s.F[0]*c+s.F[1]*n,fz=-s.F[0]*n+s.F[1]*c,lx=-fz,lz=fx;
+  if(s.skx===undefined){s.skx=s.x;s.skz=s.z;s.skv=0;s.sk=[];s.skd=0;return}let v=((s.x-s.skx)*fx+(s.z-s.skz)*fz)/Math.max(dt,.004);s.skx=s.x;s.skz=s.z;if(Math.abs(v)>14)v=0;s.skv+=(v-s.skv)*Math.min(1,dt*5);v=s.skv;const av=Math.abs(v),sg=v<0?-1:1;
+  if(!s.wqR){let a0=0,a1=0,w=1;for(const q of s.vox.values()){const a=q.x*s.F[0]+q.z*s.F[1];a0=Math.min(a0,a);a1=Math.max(a1,a);w=Math.max(w,Math.abs(-q.x*s.F[1]+q.z*s.F[0]))}s.skR=[a0,a1,w]}const R=s.wqR||s.skR,bow=(sg>0?R[1]:R[0])+.4*sg,st=(sg>0?R[0]:R[1])-.5*sg,hw=Math.max(.8,R[2]),dP=Math.hypot(s.x-Pl.x,s.z-Pl.z),k=Math.min(1,av/5.5);
+  const bx=s.x+fx*bow,bz=s.z+fz*bow,sx=s.x+fx*st,sz=s.z+fz*st;s.skd+=av*dt;if(s.skd>.55&&av>.7){s.skd=0;s.sk.push([bx,bz,lx,lz,av,0,sx,sz,hw]);if(s.sk.length>90)s.sk.shift()}
+  const field=GQ>0&&uni.wvO&&Math.abs(s.x-wvX-WVN/2)<WVN/2&&Math.abs(s.z-wvZ-WVN/2)<WVN/2;
+  for(let i=s.sk.length-1;i>=0;i--){const p=s.sk[i];p[5]+=dt;const t=p[5];if(t>skT){s.sk.splice(i,1);continue}if(!field)continue;const A=(1-t/skT),pw=Math.min(1,p[4]/5),of=.35+Math.min(p[8],t*p[4]*.8)*.92+t*p[4]*.4;
+    for(const q of[1,-1]){const X=p[0]+p[2]*of*q,Z=p[1]+p[3]*of*q;skFoam(X,Z,.5+t*.05,dt*3*A*pw,(.62-.05*t)*pw);skRidge(X,Z,dt*2.6*A*pw);skRidge(X-p[2]*q*.9,Z-p[3]*q*.9,-dt*1.9*A*pw)}
+    if(t<3.2){const u=(rnd()-.5)*p[8]*1.5;skFoam(p[6]+p[2]*u,p[7]+p[3]*u,.5,dt*9*(1-t/3.2)*pw,(.72-t*.13)*pw)}}
+  if(av>.5&&field)wvAct=Math.max(wvAct,9);
+  /* spray at the bow, froth at the stern */
+  if(av>1.2&&dP<140){const lo=perfLow||GQ===0?.4:1;bfxInit();const lt=fxLit(bx,SEA+2,bz);let N=av*dt*(field?60:14)*lo;N=fl(N)+(rnd()<N%1?1:0);for(let i=0;i<N;i++){const q0=rnd()<.5?1:-1,b=rnd()*hw*.9,al=(sg>0?1:-1)*b*1.1;{const Q=s.wq&&s.wq[fl(rnd()*s.wq.length)];if(Q&&Q[1]*sg<.25)continue;const la=Q?-Q[0].x*s.F[1]+Q[0].z*s.F[0]:0,X=Q?s.x+Q[0].x*c+Q[0].z*n:bx-fx*al,Z=Q?s.z-Q[0].x*n+Q[0].z*c:bz-fz*al,q=Q&&la?Math.sign(la):q0,E=Q?.75:b+.25;skDrop(X+lx*q*E+fx*sg*.5,SEA+.95,Z+lz*q*E+fz*sg*.5,lx*q*(.8+rnd()*2.6*(.4+k))+fx*v*.8,(1.6+rnd()*3.6)*(.4+k*.75),lz*q*(.8+rnd()*2.6*(.4+k))+fz*v*.8,.09+rnd()*rnd()*.26,.8+rnd()*.5,lt)}}
+    if(rnd()<av*dt*5*lo)skDrop(sx+lx*(rnd()-.5)*hw*1.6,SEA+.88,sz+lz*(rnd()-.5)*hw*1.6,-fx*v*.12+(rnd()-.5),1+rnd()*2,-fz*v*.12+(rnd()-.5),.1+rnd()*.1,.6,lt);
+    /* too far for the wave field: the foam trail is made of flat bits */
+    if(!field&&rnd()<av*dt*6*lo)for(const q of[0,1,-1])fxAdd(0,(q?bx:sx)+lx*q*.8+(rnd()-.5)*(q?.4:hw),SEA+.84,(q?bz:sz)+lz*q*.8+(rnd()-.5)*(q?.4:hw),lx*q*av*.3,0,lz*q*av*.3,{s0:.4,s1:.22,T:3.4+rnd(),c0:0xffffff,c1:0xb4d4ea,l:lt});
+    s.skS=(s.skS||0)-dt;if(s.skS<=0&&dP<45){s.skS=.34+rnd()*.3;at(bx,SEA+1,bz,()=>{snd('n',480+rnd()*260,.55+rnd()*.3,.05+.12*k,190);if(rnd()<.3)snd('n',1500,.35,.03+.04*k,600)})}}}
+{const _t=wvTick;wvTick=function(dt){_t.apply(this,arguments);if(!ready||!playing||dt<=0)return;const d=Math.min(dt,.05);for(const s of ships)skShip(s,d);fwTick()}}
 
 function frame(now){
   if(!netHid)requestAnimationFrame(frame);
