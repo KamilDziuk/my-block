@@ -7664,7 +7664,8 @@ function skyBuild(S2,B,F){const{x:cx,z:cz,y}=S2,rr=skyRng(S2.seed);
     else{for(let k=0;;k++){const xa=hx-1+k,xb=x1+1-k;if(xa>xb)break;const yy=y+HH+1+k;for(let z=hz-1;z<=z1+1;z++){B(xa,yy,z,xa===xb?GILD:SKY_PLANKS);B(xb,yy,z,xa===xb?GILD:SKY_PLANKS)}for(let x=xa+1;x<xb;x++){B(x,yy,hz,WOOL);B(x,yy,z1,WOOL)}}}
     return[dx,dz]};
   const path=(ax,az,bx,bz)=>{const n=Math.max(Math.abs(bx-ax),Math.abs(bz-az));for(let i=0;i<=n;i++){const x=Math.round(ax+(bx-ax)*i/Math.max(1,n)),z=Math.round(az+(bz-az)*i/Math.max(1,n));B(x,y,z,SKYSTONE)}};
-  if(S2.t==='temple'){const W=7,L=10;for(let t=0;t<3;t++)fillR(cx-W-3+t,cz-L-3+t,cx+W+3-t,cz+L+3-t,y+1+t,MARBLE);const f=y+3;
+  if(skyVar(S2,B,F)){}
+  else if(S2.t==='temple'){const W=7,L=10;for(let t=0;t<3;t++)fillR(cx-W-3+t,cz-L-3+t,cx+W+3-t,cz+L+3-t,y+1+t,MARBLE);const f=y+3;
     for(let x=cx-W;x<=cx+W;x+=2)for(const z of[cz-L,cz+L])for(let k=1;k<=5;k++)B(x,f+k,z,PILLAR);for(let z=cz-L;z<=cz+L;z+=2)for(const x of[cx-W,cx+W])for(let k=1;k<=5;k++)B(x,f+k,z,PILLAR);
     fillR(cx-W,cz-L,cx+W,cz+L,f+6,MARBLE);for(let x=cx-W;x<=cx+W;x++){B(x,f+7,cz-L,GILD);B(x,f+7,cz+L,GILD)}for(let z=cz-L;z<=cz+L;z++){B(cx-W,f+7,z,GILD);B(cx+W,f+7,z,GILD)}
     for(let k=0;;k++){const xa=cx-W-1+k,xb=cx+W+1-k;if(xa>xb)break;const yy=f+8+k;for(let z=cz-L-1;z<=cz+L+1;z++){B(xa,yy,z,xa===xb?GILD:MARBLE);B(xb,yy,z,xa===xb?GILD:MARBLE)}for(let x=xa+1;x<xb;x++){B(x,yy,cz-L-1,MARBLE);B(x,yy,cz+L+1,MARBLE)}}
@@ -7770,7 +7771,7 @@ const SKYRES=new Set(['niebianin','aniol',...Object.keys(POLT)]);
 var skySpawned=new Map();
 function skyNearSites(r){const out=[],i0=Math.floor((Pl.x-r)/SKYC),i1=Math.floor((Pl.x+r)/SKYC),j0=Math.floor((Pl.z-r)/SKYC),j1=Math.floor((Pl.z+r)/SKYC);for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const S2=skySite(i,j);if(S2&&Math.hypot(S2.x-Pl.x,S2.z-Pl.z)<r)out.push(S2)}return out}
 function skyPop(S2){const c=chunkAt(S2.x>>4,S2.z>>4);if(!c||!c.meshed&&!netAs)return false;const pk=Object.keys(S2.hell?HLORD:POLT),pol=()=>pk[fl(rnd()*pk.length)];const L=[],RS=S2.hell?'potepieniec':'niebianin',AN=S2.hell?'potepieniec':'aniol';
-  const spot=(rad)=>{for(let k=0;k<12;k++){const a=rnd()*6.283,d=rnd()*rad,x=fl(S2.x+Math.cos(a)*d),z=fl(S2.z+Math.sin(a)*d),y=topSolid(x,z);if(y>0&&!SOL[get(x,y+1,z)]&&!SOL[get(x,y+2,z)])return[x+.5,y+1,z+.5]}return null};
+  const spot=(rad)=>{for(let k=0;k<44;k++){const a=rnd()*6.283,d=rnd()*(k<14?rad:Math.max(rad,S2.R-4)),x=fl(S2.x+Math.cos(a)*d),z=fl(S2.z+Math.sin(a)*d),y=topSolid(x,z);if(y>0&&(k>36||y<=S2.y+4)&&!get(x,y+1,z)&&!SOL[get(x,y+1,z)]&&!SOL[get(x,y+2,z)])return[x+.5,y+1,z+.5]}return null};
   const add=(t,p,o)=>{if(!p)return;const m=makeMob(t,p[0],p[1],p[2]);if(m){m.skyHome=[S2.x,S2.z,S2.R-2];Object.assign(m,o||{});L.push(m)}};
   if(S2.t==='temple'){add(AN,spot(8));add(AN,spot(8));add(pol(),spot(6));add(RS,[S2.x+.5,S2.y+4,S2.z+.5+4])}
   else if(S2.t==='feast'){const f=S2.y,seats=[];for(const tx of[-3,-1,1,3])for(let z=S2.z-12+3;z<=S2.z+12-5;z+=2)seats.push([S2.x+tx+.5,f+1,z+.5,tx<0?(tx===-3?1:-1):(tx===1?1:-1)]);
@@ -9844,7 +9845,7 @@ function dsSmash(x,y,z,o){const d=[-Math.sin(Pl.yaw)*Math.cos(Pl.pitch),Math.sin
 {const _c=cmdRun;cmdRun=function(t){const c=t.trim().replace(/^\//,'').toLowerCase().split(/\s+/)[0];if(c==='burzenie'||c==='zawalanie'){dsOn=dsOn?0:1;try{localStorage.setItem('mb_burz',dsOn?'1':'0')}catch(e){}cmdHist.push('/'+c);cmdHi=cmdHist.length;toast(dsOn?'Zawalanie włączone: wszystko bez podparcia spada.':'Zawalanie wyłączone: bloki mogą wisieć w powietrzu.',4000);return}return _c.apply(this,arguments)}}
 
 /* ================= fix95: online play (two or more browsers, one shared world) ================= */
-const NETV=13,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
+const NETV=14,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
 let netPeer=null,netCode='',netMid=0,netSq=0,netMe='h',netName='',netRx=0,netKill=0,netRxB='',netAs=null,netReal0=null,netT1=0,netT2=0,netT3=0,netTT=0,netPrev=null,netNpl={},netWant=0,netTmp=[],netBq=[],netRidP=null,netChT=0,netCtS='',netCtK='',netCtMy=0,netFur=new Map(),netWk=null,netHC=null,netLast=0,netNid=new Map(),netStat='',netJoinT=0,netByI=new Map();
 const NET=new Map(); /* id -> remote player */
 const netOn=()=>!!netOnF,netR2=v=>Math.round(v*100)/100;
@@ -11822,6 +11823,91 @@ function hbSpec(){const D=bkP(127),W=bkP(PLANKS),LZ=bkP(LOG,'z'),LX=bkP(LOG,'x')
   return{key:'hb_blocks',legs:[],boxes:BX}}
 MSPEC.haubica=hbSpec;MGT.add('haubica');
 {const c=newCanvas(32),g=c.getContext('2d'),r=(x,y,w,h,q)=>{g.fillStyle=q;g.fillRect(x,y,w,h)};r(1,23,28,6,'#3c3c42');for(let x=2;x<28;x+=4)r(x,24,3,4,'#8a8c94');r(1,19,28,4,'#6e5234');for(let x=1;x<29;x+=6)r(x,19,1,4,'#4c3822');r(4,9,14,10,'#8e8e90');for(const[x,y]of[[4,11],[10,11],[7,14],[13,14],[4,17],[10,17]])r(x,y,5,1,'#6a6a6e');r(4,9,2,10,'#6c5232');r(16,9,2,10,'#6c5232');r(3,8,16,2,'#4e3a24');for(const x of[3,8,13])r(x,5,3,3,'#9a9a9c');for(let i=0;i<13;i++)r(18+i,13-fl(i*.8),2,3,'#54565c');r(21,10,2,4,'#c03a30');r(28,2,4,5,'#c4c6cc');r(6,0,1,8,'#5a4228');r(7,0,5,4,'#c03a30');r(9,1,1,2,'#f8d040');iconCache[HAUB]=c}
+
+/* ===== fix123: every building of Heaven and Hell is different: shape, roof, materials, towers and the plan of a settlement come from the seed of the place ===== */
+const SVP=[[MARBLE,PILLAR,SKY_PLANKS,GILD],[WOOL,PILLAR,SKYSTONE,GILD],[SKY_PLANKS,PILLAR,MARBLE,GILD],[SKYSTONE,GILD,SKY_PLANKS,PILLAR],[MARBLE,SKYSTONE,GILD,PILLAR],[SKYSTONE,PILLAR,MARBLE,SKY_PLANKS]];
+function svKit(B,F,rr){const K={};
+  K.pick=a=>a[fl(rr()*a.length)];K.int=(a,b)=>a+fl(rr()*(b-a+1));
+  K.rect=(x0,z0,x1,z1,y,t)=>{for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++)B(x,y,z,t)};
+  K.disc=(cx,cz,r,y,t)=>{const q=Math.ceil(r);for(let a=-q;a<=q;a++)for(let b=-q;b<=q;b++)if(a*a+b*b<=r*r+.4)B(cx+a,y,cz+b,t)};
+  K.ring=(cx,cz,r,y,t,f)=>{const q=Math.ceil(r);for(let a=-q;a<=q;a++)for(let b=-q;b<=q;b++){const d=Math.sqrt(a*a+b*b);if(d<=r+.35&&d>r-.75&&(!f||f(a,b)))B(cx+a,y,cz+b,t)}};
+  K.dome=(cx,cz,y,r,h,t,top)=>{for(let k=0;k<=h;k++){const q=r*Math.sqrt(Math.max(0,1-(k/(h+.6))**2)),q2=k<h?r*Math.sqrt(Math.max(0,1-((k+1)/(h+.6))**2)):-1,n=Math.ceil(q);for(let a=-n;a<=n;a++)for(let b=-n;b<=n;b++){const d=Math.sqrt(a*a+b*b);if(d<=q+.35&&d>q2-.9)B(cx+a,y+k,cz+b,t)}}if(top){B(cx,y+h+1,cz,GILD);B(cx,y+h+2,cz,SKY_LAMP)}};
+  K.cone=(cx,cz,y,r,s,t,top)=>{let k=0;for(let q=r;q>=0;q-=s,k++)K.ring(cx,cz,q,y+k,t);for(let j=0;j<2;j++)B(cx,y+k-1+j,cz,t);if(top)B(cx,y+k+1,cz,top);return y+k};
+  K.onion=(cx,cz,y,r,t,top)=>{const P=[r,r+.8,r+1,r+.6,r-.3,r-1.4,.8];P.forEach((q,k)=>{if(q>0)K.ring(cx,cz,q,y+k,t)});B(cx,y+7,cz,t);B(cx,y+8,cz,t);if(top)B(cx,y+9,cz,top)};
+  K.crown=(cx,cz,y,r,t,sq)=>{const q=Math.ceil(r);for(let a=-q;a<=q;a++)for(let b=-q;b<=q;b++){const e=sq?Math.max(Math.abs(a),Math.abs(b))===q:(d=>d<=r+.35&&d>r-.75)(Math.hypot(a,b));if(!e)continue;B(cx+a,y,cz+b,t);if((a+b)&1)B(cx+a,y+1,cz+b,t)}};
+  /* tower with a door on the side ds; roof 0 cone, 1 dome, 2 battlements, 3 onion, 4 spire */
+  K.tower=(cx,cz,y,r,h,P,rf,ds,sq)=>{const q=Math.ceil(r),on=(a,b)=>sq?Math.max(Math.abs(a),Math.abs(b))===q:(d=>d<=r+.35&&d>r-.75)(Math.hypot(a,b)),ins=(a,b)=>sq?Math.max(Math.abs(a),Math.abs(b))<q:Math.hypot(a,b)<=r-.75;
+    for(let k=1;k<=h;k++)for(let a=-q;a<=q;a++)for(let b=-q;b<=q;b++){if(on(a,b))B(cx+a,y+k,cz+b,sq&&Math.abs(a)===q&&Math.abs(b)===q?P[1]:k%5===3&&(a===0||b===0)?GLASS:k===h||k%7===0?P[3]:P[0]);else if(ins(a,b))B(cx+a,y+k,cz+b,k===h?P[2]:AIR)}
+    if(ds){const[dx,dz]=ds,X=cx+dx*q,Z=cz+dz*q;B(X,y+1,Z,AIR);B(X,y+2,Z,AIR);B(X,y+3,Z,P[3])}B(cx,y+h-1,cz,SKY_LAMP);
+    if(rf===0)K.cone(cx,cz,y+h+1,r+1,.7,P[2],SKY_LAMP);else if(rf===1)K.dome(cx,cz,y+h+1,r+.3,Math.round(r*.9)+1,P[2],1);else if(rf===2)K.crown(cx,cz,y+h+1,sq?q:r,P[0],sq);else if(rf===3)K.onion(cx,cz,y+h+1,r,P[3],SKY_LAMP);else K.cone(cx,cz,y+h+1,r,.4,P[2],GILD)};
+  /* roof over a rectangle: 0 gable, 1 vault, 2 stepped hip, 3 flat with battlements, 4 steep with raised ends */
+  K.roof=(x0,z0,x1,z1,y,rf,P,al)=>{const lx=x1-x0,lz=z1-z0,ax=al===undefined?lx>=lz:al,W=(ax?lz:lx)+2,hw=W/2,S=(u,v,yy,t)=>ax?B(x0-1+v,yy,z0-1+u,t):B(x0-1+u,yy,z0-1+v,t),L=(ax?lx:lz)+2;
+    if(rf===2){for(let k=0;;k++){const a0=x0-1+k,a1=x1+1-k,b0=z0-1+k,b1=z1+1-k;if(a0>a1||b0>b1)return y+k;const last=a0+1>a1-1||b0+1>b1-1;for(let x=a0;x<=a1;x++)for(let z=b0;z<=b1;z++)if(last||x===a0||x===a1||z===b0||z===b1)B(x,y+k,z,last?P[3]:P[2]);}}
+    if(rf===3){for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){B(x,y,z,P[2]);if(x===x0||x===x1||z===z0||z===z1){B(x,y+1,z,P[0]);if((x+z)&1)B(x,y+2,z,P[0])}}return y+2}
+    const hg=u=>{const d=Math.min(u,W-u);return rf===1?Math.round(hw*.95*Math.sqrt(Math.max(0,1-((hw-d)/(hw+.3))**2))):rf===4?fl(d*1.5):d};let mx=0;
+    for(let u=0;u<=W;u++){const h=hg(u),pr=u<=hw?(u?hg(u-1)+1:h):(u<W?hg(u+1)+1:h),ridge=Math.abs(u-hw)<.6;mx=Math.max(mx,h);for(let v=0;v<=L;v++){const up=rf===4&&ridge?(v===0||v===L?2:v===1||v===L-1?1:0):0;for(let k=Math.min(pr,h);k<=h+up;k++)S(u,v,y+k,ridge?P[3]:P[2]);if((v===1||v===L-1)&&u>0&&u<W)for(let k=0;k<Math.min(pr,h);k++)S(u,v,y+k,k===Math.round(h*.4)&&ridge?GLASS:P[0])}}return y+mx};
+  K.obelisk=(x,z,y,h,t,top)=>{K.rect(x-1,z-1,x+1,z+1,y+1,t);K.rect(x-1,z-1,x+1,z+1,y+2,t);for(let k=3;k<=h;k++)B(x,y+k,z,t);B(x,y+h+1,z,top)};
+  K.tree=(x,z,y,h)=>{for(let k=1;k<=h;k++)for(const[a,b]of[[0,0],[1,0],[0,1],[1,1]])B(x+a,y+k,z+b,CRYSTAL_LOG);for(let q=0;q<5;q++){const a=q/5*6.283+rr(),l=2+rr()*2.5,X=x+Math.cos(a)*l,Z=z+Math.sin(a)*l,Y=y+h-1+fl(rr()*3);for(let i=-3;i<=3;i++)for(let j=-2;j<=2;j++)for(let k=-3;k<=3;k++)if(i*i+j*j*2+k*k<8.5&&h2(x+i*7+q,z+k*5+j)>.1)F(Math.round(X+i),Y+j,Math.round(Z+k),BLOSSOM)}B(x,y+h+1,z,SKY_LAMP)};
+  return K}
+/* a house of any shape; returns the cell in front of the door */
+function svHouse(K,B,y,hx,hz,ds,P,rr){const kind=rr(),dv=ds==='n'?[0,-1]:ds==='s'?[0,1]:ds==='w'?[-1,0]:[1,0];
+  if(kind<.24){const r=K.int(2,3)+.2;K.disc(hx,hz,r,y,SKY_PLANKS);K.tower(hx,hz,y,r,kind<.08?K.int(8,11):K.int(4,5),P,K.pick([0,0,1,3,4]),dv,0);return[hx+dv[0]*(Math.ceil(r)+1),hz+dv[1]*(Math.ceil(r)+1)]}
+  if(kind<.36){const h=K.int(7,10);K.rect(hx-2,hz-2,hx+2,hz+2,y,SKY_PLANKS);K.tower(hx,hz,y,2,h,P,K.pick([0,1,2,4]),dv,1);return[hx+dv[0]*3,hz+dv[1]*3]}
+  const w=K.int(2,3),d=K.int(2,3),two=rr()<.38,H9=two?7:4,x0=hx-w,x1=hx+w,z0=hz-d,z1=hz+d,box=(a0,b0,a1,b1,h)=>{K.rect(a0,b0,a1,b1,y,SKY_PLANKS);for(let k=1;k<=h;k++)for(let x=a0;x<=a1;x++)for(let z=b0;z<=b1;z++){const ex=x===a0||x===a1,ez=z===b0||z===b1;B(x,y+k,z,ex&&ez?P[1]:ex||ez?(k%4===2&&(x+z&1||!ex&&x===hx||!ez&&z===hz)?GLASS:k===4&&h>4?P[3]:P[0]):k===4&&h>4&&!(x===a0+1&&z===b0+1)?SKY_PLANKS:AIR)}};
+  if(rr()<.35){/* wing, away from the street */const q=rr()<.5?1:-1,ox=dv[0]?-dv[0]*2:q*(w+1),oz=dv[1]?-dv[1]*2:q*(d+1);box(hx+ox-2,hz+oz-2,hx+ox+2,hz+oz+2,3);K.roof(hx+ox-2,hz+oz-2,hx+ox+2,hz+oz+2,y+4,K.pick([0,2,3]),P)}
+  box(x0,z0,x1,z1,H9);K.roof(x0,z0,x1,z1,y+H9+1,K.pick([0,0,1,2,3,4]),P,rr()<.5);const X=hx+dv[0]*w,Z=hz+dv[1]*d;B(X,y+1,Z,AIR);B(X,y+2,Z,AIR);B(X+(dv[1]?1:0),y+3,Z+(dv[0]?1:0),SKY_LAMP);B(hx-dv[0],y+3,hz-dv[1],SKY_LAMP);
+  if(two&&rr()<.6){const bx=X+dv[0],bz=Z+dv[1];for(let a=-1;a<=1;a++){B(bx+(dv[1]?a:0),y+4,bz+(dv[0]?a:0),SKY_PLANKS)}B(X,y+5,Z,AIR);B(X,y+6,Z,AIR)}return[X+dv[0],Z+dv[1]]}
+function skyVar(S2,B,F){const rr=skyRng(S2.seed*3+977),K=svKit(B,F,rr),{x:cx,z:cz,y,R}=S2,P=K.pick(SVP),fluid=S2.hell?LAVA:WATER;
+  const flw=(x,z)=>{const h=h2(x*13+1,z*7+3);if(h<.35)F(x,y+1,z,h<.08?AURA_BLOOM:h<.22?SKY_FLOWER:CLOUD_FERN)},rim=r=>{for(let i=0;i<70;i++){const a=i/70*6.283;flw(Math.round(cx+Math.cos(a)*r),Math.round(cz+Math.sin(a)*r))}},
+   walk=(ax,az,bx,bz,t)=>{const n=Math.max(Math.abs(bx-ax),Math.abs(bz-az));for(let i=0;i<=n;i++)B(Math.round(ax+(bx-ax)*i/Math.max(1,n)),y,Math.round(az+(bz-az)*i/Math.max(1,n)),t||SKYSTONE)},
+   post=(x,z)=>{for(let k=1;k<=3;k++)B(x,y+k,z,PILLAR);B(x,y+4,z,SKY_LAMP)};
+  if(S2.t==='temple'){const v=fl(rr()*7),f=y+3;if(v===6)return false;
+    const altar=()=>{K.rect(cx-1,cz+6,cx+1,cz+6,f+1,GILD);B(cx,f+2,cz+6,SKY_LAMP);for(const s of[-1,1])B(cx+s*2,f+1,cz+6,SKY_LAMP)},stairs=(z,w)=>{for(let k=0;k<3;k++)K.rect(cx-w,z-3+k,cx+w,z-3+k,y+1+k,P[2]);for(let k=0;k<3;k++)for(let q=1;q<=k;q++)K.rect(cx-w,z-3+k,cx+w,z-3+k,y+q,P[2])};
+    if(v===0){/* rotunda */for(let k=0;k<3;k++)K.disc(cx,cz,14-k,y+1+k,P[2]);for(let i=0;i<16;i++){const a=(i+.5)/16*6.283,x=Math.round(cx+Math.cos(a)*11),z=Math.round(cz+Math.sin(a)*11);for(let k=1;k<=6;k++)B(x,f+k,z,P[1])}
+      for(let k=1;k<=6;k++)K.ring(cx,cz,8,f+k,k===3?GLASS:P[0],(a,b)=>!(b<0&&Math.abs(a)<=1&&k<=4));K.ring(cx,cz,11,f+7,P[3]);K.ring(cx,cz,10,f+7,P[2]);K.ring(cx,cz,9,f+7,P[2]);K.ring(cx,cz,8,f+7,P[3]);K.dome(cx,cz,f+8,8.3,rr()<.5?7:9,rr()<.5?P[2]:P[3],1);altar()}
+    else if(v===1){/* stepped pyramid with a chamber */const n=K.int(4,6);K.rect(cx-13,cz-10,cx+13,cz+11,y+1,P[2]);K.rect(cx-13,cz-10,cx+13,cz+11,y+2,P[2]);K.rect(cx-13,cz-10,cx+13,cz+11,f,P[2]);let hw=11,Y=f;for(let i=0;i<n;i++){const h=i?2:5;for(let k=1;k<=h;k++)for(let a=-hw;a<=hw;a++)for(let b=-Math.min(hw,9);b<=Math.min(hw,9);b++){const e=Math.abs(a)>=hw-1||Math.abs(b)>=Math.min(hw,9)-1;if(e||k===h&&i>0)B(cx+a,Y+k,cz+b,k===h?P[3]:P[0]);else if(i===0&&k===h)B(cx+a,Y+k,cz+b,P[2]);else B(cx+a,Y+k,cz+b,AIR)}Y+=h;hw-=2;if(hw<3)break}
+      for(let k=1;k<=3;k++)for(let a=-1;a<=1;a++)for(const b of[-9,-8])B(cx+a,f+k,cz+b,AIR);for(const s of[-1,1])for(const t of[-1,1])for(let k=1;k<=4;k++)B(cx+s*5,f+k,cz+t*4,P[1]);for(const s of[-1,1])B(cx+s*5,f+3,cz,SKY_LAMP);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])for(let k=1;k<=3;k++)B(cx+a,Y+k,cz+b,P[1]);K.rect(cx-1,cz-1,cx+1,cz+1,Y+4,P[3]);B(cx,Y+1,cz,SKY_LAMP);B(cx,Y+5,cz,SKY_LAMP);altar();stairs(cz-10,2)}
+    else if(v===2){/* cross-shaped, two front towers */const W=4,L=12,h=K.int(7,9);for(let k=1;k<=3;k++){K.rect(cx-W-1,cz-L,cx+W+1,cz+L,y+k,P[2]);K.rect(cx-10,cz-3,cx+10,cz+5,y+k,P[2])}for(let k=1;k<=h;k++)for(let a=-9;a<=9;a++)for(let b=-L;b<=L;b++){const inN=Math.abs(a)<=W,inT=b>=-2&&b<=4,iN=Math.abs(a)<W&&Math.abs(b)<L,iT=Math.abs(a)<9&&b>-2&&b<4;if(!inN&&!inT)continue;B(cx+a,f+k,cz+b,iN||iT?AIR:k>2&&k<h-1&&(a+b)%3===0?GLASS:(a+b)%4===0?P[1]:P[0])}
+      K.roof(cx-9,cz-2,cx+9,cz+4,f+h+1,0,P,true);K.roof(cx-W,cz-L,cx+W,cz+L,f+h+1,rr()<.5?0:4,P,false);for(let k=1;k<=4;k++)for(let a=-1;a<=1;a++)B(cx+a,f+k,cz-L,AIR);const rf=K.pick([0,3,4]);for(const s of[-1,1]){for(let k=1;k<=3;k++)K.disc(cx+s*7,cz-9,2.6,y+k,P[2]);K.tower(cx+s*7,cz-9,f,2.2,K.int(11,14),P,rf,[0,-1],0)}altar();for(let b=-9;b<=1;b+=3)for(const s of[-1,1])B(cx+s*3,f+1,cz+b,SKY_LAMP);stairs(cz-L,1)}
+    else if(v===3){/* ring of standing stones */for(let k=0;k<3;k++)K.disc(cx,cz,14-k,y+1+k,k===2?P[0]:P[2]);const n=K.pick([8,10,12]),h=K.int(5,8);let pr=null;for(let i=0;i<=n;i++){const a=i/n*6.283+.2,x=Math.round(cx+Math.cos(a)*10.5),z=Math.round(cz+Math.sin(a)*10.5);for(let k=1;k<=h;k++){B(x,f+k,z,P[1]);B(x+(Math.cos(a)>0?-1:1),f+k,z,P[1])}B(x,f+h+2,z,SKY_LAMP);if(pr&&(i&1||rr()<.6)){const m=Math.max(Math.abs(x-pr[0]),Math.abs(z-pr[1]));for(let q=0;q<=m;q++)B(Math.round(pr[0]+(x-pr[0])*q/m),f+h+1,Math.round(pr[1]+(z-pr[1])*q/m),P[3])}pr=[x,z]}
+      K.obelisk(cx,cz-2,f,K.int(10,15),P[3],SKY_LAMP);K.ring(cx,cz-2,3.4,f,fluid);altar()}
+    else if(v===4){/* hall with four towers and a dome */for(let k=1;k<=3;k++)K.rect(cx-10,cz-10,cx+10,cz+10,y+k,P[2]);for(let k=1;k<=6;k++)for(let a=-8;a<=8;a++)for(let b=-8;b<=8;b++){const e=Math.max(Math.abs(a),Math.abs(b))===8;B(cx+a,f+k,cz+b,!e?AIR:b===-8&&Math.abs(a)<=1&&k<=4?AIR:k>2&&k<6&&(a+b)%3===0?GLASS:P[0])}K.rect(cx-8,cz-8,cx+8,cz+8,f+7,P[2]);K.disc(cx,cz,5,f+7,AIR);K.ring(cx,cz,6,f+8,P[3]);K.dome(cx,cz,f+8,6,K.int(5,8),P[2],1);const rf=K.pick([0,1,3,4]),h=K.int(9,14);for(const s of[-1,1])for(const t of[-1,1])K.tower(cx+s*9,cz+t*9,f,2.2,h,P,rf,0,0);altar();stairs(cz-10,1)}
+    else{/* pagoda */const n=K.int(3,5);for(let k=1;k<=3;k++)K.rect(cx-10,cz-10,cx+10,cz+10,y+k,P[2]);let hw=8,Y=f;for(let i=0;i<n;i++){const h=i?3:5;for(let k=1;k<=h;k++)for(let a=-hw;a<=hw;a++)for(let b=-hw;b<=hw;b++){const m=Math.max(Math.abs(a),Math.abs(b));B(cx+a,Y+k,cz+b,m<hw?AIR:Math.abs(a)===Math.abs(b)?P[1]:k===2&&(a+b&1)?GLASS:P[0])}
+        Y+=h+1;for(let q=0;q<2;q++)for(let a=-hw-2+q;a<=hw+2-q;a++)for(let b=-hw-2+q;b<=hw+2-q;b++){const m=Math.max(Math.abs(a),Math.abs(b));if(m>=hw-2+q||i===n-1)B(cx+a,Y+q,cz+b,m===hw+2&&Math.abs(a)===Math.abs(b)?SKY_LAMP:m===hw+2-q?P[3]:P[2])}Y+=1;hw-=2;if(hw<2)break}for(let k=1;k<=4;k++)B(cx,Y+k,cz,k===4?SKY_LAMP:P[3]);for(let k=1;k<=3;k++)for(let a=-1;a<=1;a++)B(cx+a,f+k,cz-8,AIR);altar();stairs(cz-10,2)}
+    walk(cx,cz-13,cx,cz-R+1);walk(cx+1,cz-13,cx+1,cz-R+1);rim(R-2);return true}
+  if(S2.t==='feast'){/* the inside always keeps its size and its table, the shell changes */const W=6,L=12,f=y,rf=K.pick([0,1,2,3,4]),st=K.int(2,4),gl=K.pick([0,1,2]),ex=fl(rr()*4);K.rect(cx-W,cz-L,cx+W,cz+L,f,K.pick([MARBLE,SKYSTONE,SKY_PLANKS]));
+    for(let k=1;k<=7;k++){for(let z=cz-L;z<=cz+L;z++)for(const x of[cx-W,cx+W]){const p=(z-cz+L)%(st+1)===0;B(x,f+k,z,p?P[1]:(gl===0?k>=3&&k<=5:gl===1?k>=2&&k<=6&&(z&1):k===3||k===6)?GLASS:P[0])}for(let x=cx-W;x<=cx+W;x++)for(const z of[cz-L,cz+L]){if(z===cz-L&&Math.abs(x-cx)<=1&&k<=4)continue;B(x,f+k,z,(x-cx)%3===0?P[1]:k===6&&Math.abs(x-cx)===1?GLASS:P[0])}}
+    K.roof(cx-W,cz-L,cx+W,cz+L,f+8,rf,P,false);if(rf===3){const n=K.pick([1,3]);for(let i=0;i<n;i++){const z=cz+(n===1?0:(i-1)*8);K.disc(cx,z,3,f+8,P[2]);K.dome(cx,z,f+9,3.4,K.int(3,5),P[3],1)}}
+    if(rf===2)K.tower(cx,cz,f+12,2,4,P,K.pick([0,1,3]),0,0);
+    for(const tx of[cx-2,cx+2])for(let z=cz-L+3;z<=cz+L-5;z++){B(tx,f+1,z,SKY_PLANKS);if((z-cz)%4===0)B(tx,f+2,z,SKY_LAMP)}
+    K.rect(cx-3,cz+L-2,cx+3,cz+L-1,f+1,GILD);B(cx,f+2,cz+L-1,GILD);B(cx,f+3,cz+L-1,GILD);B(cx-1,f+2,cz+L-1,PILLAR);B(cx+1,f+2,cz+L-1,PILLAR);
+    for(let z=cz-L+2;z<=cz+L-2;z+=4){B(cx-W,f+6,z,SKY_LAMP);B(cx+W,f+6,z,SKY_LAMP)}for(let z=cz-L+2;z<=cz+L-2;z+=3){B(cx,f+8,z,GILD);B(cx,f+7,z,SKY_LAMP);B(cx-W+1,f+1,z,SKY_LAMP);B(cx+W-1,f+1,z,SKY_LAMP)}
+    if(ex===0){const r2=K.pick([0,1,3,4]),h=K.int(9,13);for(const s of[-1,1])for(const z of[-7,7])K.tower(cx+s*9,cz+z,f,2.2,h,P,r2,[s,0],0)}
+    else if(ex===1){for(const s of[-1,1])for(let z=-8;z<=8;z+=4){for(let k=1;k<=6-(z%8?0:1);k++)B(cx+s*9,f+k,cz+z,P[1]);for(let q=7;q<=9;q++)B(cx+s*q,f+7+(q<8?1:0),cz+z,P[3])}}
+    else if(ex===2){for(const s of[-1,1]){const x0=s>0?cx+W+1:cx-W-4,x1=s>0?cx+W+4:cx-W-1;for(let k=0;k<=5;k++)for(let x=x0;x<=x1;x++)for(let z=cz-4;z<=cz+4;z++){const e=x===(s>0?x1:x0)||Math.abs(z-cz)===4;B(x,f+k,z,k===0?SKY_PLANKS:e?(k===3&&(z&1)?GLASS:P[0]):AIR)}for(let k=1;k<=3;k++)for(let z=cz-1;z<=cz+1;z++)B(cx+s*W,f+k,z,AIR);K.roof(x0,cz-4,x1,cz+4,f+6,3,P);B(cx+s*8,f+4,cz,SKY_LAMP);for(let z=-2;z<=2;z+=2)B(cx+s*9,f+1,cz+z,z?CRATE9(S2):GILD)}}
+    else{for(const s of[-1,1])for(const z of[-9,0,9]){K.obelisk(cx+s*9,cz+z,f,K.int(5,8),P[1],SKY_LAMP)}}
+    post(cx-3,cz-L-2);post(cx+3,cz-L-2);walk(cx,cz-L-1,cx,cz-R+1);rim(R-2);return true}
+  /* settlements */
+  const town=S2.t==='town',rad=town?17:11,cr=town?4:3;K.disc(cx,cz,cr+1.3,y,SKYSTONE);const c9=fl(rr()*6);
+  if(c9===0){K.tower(cx,cz,y,town?3:2,town?K.int(14,18):7,P,K.pick([0,1,3,4]),[0,-1],rr()<.5?1:0)}
+  else if(c9===1){K.disc(cx,cz,3,y+1,P[0]);K.disc(cx,cz,2,y+1,fluid);for(let k=1;k<=(town?6:4);k++)B(cx,y+k,cz,P[1]);K.disc(cx,cz,1,y+(town?5:3),P[3]);B(cx,y+(town?7:5),cz,SKY_LAMP);for(const[a,b]of[[-4,-4],[4,-4],[-4,4],[4,4]])if(town)post(cx+a,cz+b)}
+  else if(c9===2){K.tree(cx,cz,y,town?K.int(9,12):6)}
+  else if(c9===3){K.obelisk(cx,cz,y,town?16:8,P[3],SKY_LAMP);for(const[a,b]of[[-3,0],[3,0],[0,-3],[0,3]])F(cx+a,y+1,cz+b,AURA_BLOOM)}
+  else if(c9===4){/* a great gate */const h=town?9:6,w=town?4:3;for(const s of[-1,1])for(let k=1;k<=h;k++)for(let q=0;q<2;q++)B(cx+s*(w-q),y+k,cz,P[q?0:1]);for(let a=-w;a<=w;a++){B(cx+a,y+h+1,cz,P[3]);if(a&1)B(cx+a,y+h+2,cz,P[3])}B(cx,y+h,cz,SKY_LAMP)}
+  else{for(let i=0;i<8;i++){const a=i/8*6.283,x=Math.round(cx+Math.cos(a)*3.4),z=Math.round(cz+Math.sin(a)*3.4);for(let k=1;k<=4;k++)B(x,y+k,z,P[1])}K.ring(cx,cz,3.4,y+5,P[3]);K.dome(cx,cz,y+6,3.4,3,P[2],1);B(cx,y+1,cz,GILD);B(cx,y+2,cz,SKY_LAMP)}
+  const plan=fl(rr()*4),L=[],a0=rr()*6.283,ok=(x,z,m)=>Math.hypot(x-cx,z-cz)<=(town?R-7.5:R-5)&&Math.hypot(x-cx,z-cz)>=cr+5&&L.every(q=>Math.max(Math.abs(q[0]-x),Math.abs(q[1]-z))>=(m||9)),mn=town?9:5;
+  if(plan===0)for(let k=0;k<mn+1;k++){const a=a0+k/(mn+1)*6.283;L.push([Math.round(cx+Math.cos(a)*rad*(.92+rr()*.14)),Math.round(cz+Math.sin(a)*rad*(.92+rr()*.14))])}
+  else if(plan===1){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const x=cx+i*10,z=cz+j*10;if((i||j)&&ok(x,z)&&rr()<.86)L.push([x,z])}}
+  else if(plan===2){for(let k=0;k<26&&L.length<mn+2;k++){const a=a0+k*.62,r=cr+5+k*(town?.62:.4),x=Math.round(cx+Math.cos(a)*r),z=Math.round(cz+Math.sin(a)*r);if(ok(x,z))L.push([x,z])}}
+  else for(let k=0;k<160&&L.length<mn+2;k++){const a=rr()*6.283,r=Math.sqrt(rr())*R,x=Math.round(cx+Math.cos(a)*r),z=Math.round(cz+Math.sin(a)*r);if(ok(x,z))L.push([x,z])}
+  for(const[x,z]of L){const dx=cx-x,dz=cz-z,ds=Math.abs(dx)>Math.abs(dz)?(dx>0?'e':'w'):(dz>0?'s':'n'),q=svHouse(K,B,y,x,z,ds,rr()<.6?P:K.pick(SVP),rr);walk(q[0],q[1],cx+Math.sign(q[0]-cx)*cr,cz+Math.sign(q[1]-cz)*cr)}
+  /* small fields and gardens in free places */
+  for(let k=0,n=0;k<40&&n<(town?4:3);k++){const a=rr()*6.283,r=cr+4+rr()*(R-cr-8),x=Math.round(cx+Math.cos(a)*r),z=Math.round(cz+Math.sin(a)*r);if(!L.every(q=>Math.max(Math.abs(q[0]-x),Math.abs(q[1]-z))>=8))continue;n++;const g=rr();if(g<.5){for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)if(Math.abs(i)<2)F(x+i,y+1,z+j,SKY_WHEAT)}else if(g<.75&&!S2.hell)K.tree(x,z,y,4);else{post(x,z);for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)flw(x+i,z+j)}}
+  if(town){const w=fl(rr()*4),h=K.int(3,5);if(w<3){for(let a=-26;a<=26;a++)for(let b=-26;b<=26;b++){const d=w===1?Math.max(Math.abs(a),Math.abs(b))+(Math.abs(a)+Math.abs(b)>30?99:0):Math.hypot(a,b),on=w===1?d===21||Math.abs(a)+Math.abs(b)===30&&Math.max(Math.abs(a),Math.abs(b))<=21:d>=24.5&&d<25.5;if(!on||Math.abs(a)<2||Math.abs(b)<2)continue;for(let k=1;k<=h;k++)B(cx+a,y+k,cz+b,k===h?P[3]:P[0]);if((a+b)&1)B(cx+a,y+h+1,cz+b,P[0])}
+      if(w!==1||1){const n=K.pick([4,6,8]),r2=K.pick([0,1,2,3,4]);for(let i=0;i<n;i++){const a=(i+.5)/n*6.283+(n===4?0:.13),q=w===1?20:24.5,x=Math.round(cx+Math.cos(a)*q),z=Math.round(cz+Math.sin(a)*q);if(Math.abs(x-cx)<4||Math.abs(z-cz)<4||L.some(o=>Math.max(Math.abs(o[0]-x),Math.abs(o[1]-z))<6))continue;K.tower(x,z,y,2,h+K.int(2,5),P,r2,0,0)}}}
+    const g=w===1?21:25;for(const[a,b]of[[0,-g],[0,g],[-g,0],[g,0]]){post(cx+a+(a?0:2),cz+b+(b?0:2));post(cx+a-(a?0:2),cz+b-(b?0:2));if(w<3)for(let q=-2;q<=2;q++)B(cx+a+(a?0:q),y+5,cz+b+(b?0:q),P[3])}}
+  rim(R-1.5);return true}
+const CRATE9=S2=>S2.hell?EMBER:SKY_LAMP;
 
 function frame(now){
   if(!netHid)requestAnimationFrame(frame);
