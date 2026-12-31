@@ -12073,7 +12073,7 @@ function hxFx(m,dmg,p,kind,mat,kill){bfxInit();const lo=perfLow||GQ===0?.45:1,d=
 
 /* --- the heavenly bow: no arrows needed, light gathers into one while you draw --- */
 const GBOW=730,gbL=[],gbR=[],GBC=[0xfff6c8,0xffe07a,0xffc23c];let gbM=null,gbSt=0,gbCd=0,gbPh=0;
-It(GBOW,'Złoty Łuk Niebios',{tool:'b',dur:1600,draw:1.05,power:1,col:[255,214,90],tier:5});IT[GBOW].px16=1;IT[GBOW].hbig=1.5;
+It(GBOW,'Złoty Łuk Niebios',{tool:'b',dur:1600,draw:1.05,power:1,col:[255,214,90],tier:5});IT[GBOW].px16=1;IT[GBOW].hbig=1.5;if(!ALL.includes(GBOW))ALL.unshift(GBOW);
 R(GBOW,1,[' GA','F A',' GA'],{G:GOLD,A:SKY_SILVER,F:FEATHER});try{MT.paladyn_niebios.drops.push([GBOW,1,1,.6]);MT.polbog_lowow.drops.push([GBOW,1,1,.35]);MT.rycerz_niebios.drops.push([GBOW,0,1,.02])}catch(e){}
 {const cv=newCanvas(16),g=cv.getContext('2d'),C={o:[112,72,18],g:[236,176,44],y:[255,222,104],w:[255,250,206],c:[110,230,255],s:[214,244,255]},set=(x,y,k)=>{if(x<0||y<0||x>15||y>15)return;g.fillStyle=rgb(C[k]);g.fillRect(x,y,1,1)};
   for(let i=0;i<=12;i++)set(2+i,14-i+(i===0||i===12?0:0),'s');const P=[[2,13],[1,12],[1,11],[1,10],[1,9],[2,8],[2,7],[3,6],[4,5],[5,4],[6,3],[7,2],[8,2],[9,1],[10,1],[11,1],[12,1],[13,2]];for(const[x,y]of P){for(const q of[[0,-1],[-1,0],[0,1],[1,0]])if(!P.some(p=>p[0]===x+q[0]&&p[1]===y+q[1])&&x+q[0]+y+q[1]<14)set(x+q[0],y+q[1],'o')}P.forEach(([x,y],i)=>set(x,y,i%4===1?'w':i%2?'y':'g'));for(const q of[[4,4],[3,4],[4,3]])set(q[0],q[1],'c');set(0,7,'w');set(1,6,'w');set(7,0,'w');set(6,1,'w');set(2,14,'y');set(14,2,'y');
