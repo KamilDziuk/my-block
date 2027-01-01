@@ -1605,7 +1605,7 @@ function makeMob(type,x,y,z,baby,opts){
     let p=parts[b.part];if(!p){p=new THREE.Group();p.position.set(b.piv[0]*PX,b.piv[1]*PX,b.piv[2]*PX);(b.parent?parts[b.parent]:g).add(p);parts[b.part]=p}
     const geo=new THREE.BoxGeometry(b.s[0]*PX,b.s[1]*PX,b.s[2]*PX);let mm=mat;
     if(b.col!==undefined){mm=new THREE.MeshLambertMaterial({color:b.col});mm.userData.b=new THREE.Color(b.col);mats.push(mm)}else applyUV(geo,sk.pos[i],sk.W,sk.H);
-    const me=new THREE.Mesh(geo,mm);me.position.set(b.off[0]*PX,b.off[1]*PX,b.off[2]*PX);if(b.rot)me.rotation.set(b.rot[0],b.rot[1],b.rot[2]);me.layers.enable(1);me.userData.om=mm;p.add(me);meshes.push(me)});
+    const me=new THREE.Mesh(geo,mm);me.position.set(b.off[0]*PX,b.off[1]*PX,b.off[2]*PX);if(b.rot)me.rotation.set(b.rot[0],b.rot[1],b.rot[2]);else if(b.paint){const gv=b.s[0]*b.s[1]*b.s[2];if(!(p.userData.gbV>=gv)){p.userData.gbV=gv;p.userData.gb={geometry:{parameters:{width:b.s[0]*PX,height:b.s[1]*PX,depth:b.s[2]*PX}},position:{x:b.off[0]*PX,y:b.off[1]*PX,z:b.off[2]*PX}}}}me.layers.enable(1);me.userData.om=mm;p.add(me);meshes.push(me)});
   for(const n of sp.legs)legs.push(parts[n]);for(const n of sp.arms||[])arms.push(parts[n]);
   if(sp.init)sp.init(parts);
   delete parts.weapon;
@@ -1832,7 +1832,7 @@ function updateMobs(dt){
           if(m.type==='spider'||T.leap){m.leapT-=dt;if(m.sees&&m.ground&&dist>2.2&&dist<6&&m.leapT<=0){m.leapT=2.5;m.vy=6.5;m.vx=dx/dist*8;m.vz=dz/dist*8;m.kb=.5;mobSay(m,'angry')}}
         }
       }else wander(T.sp*.8,6);
-      if(T.burns&&!m.inv&&!m.tw&&!m.dayOk&&dayVal>.6&&!inW&&skyAt(fl(m.x),fl(m.y+1.7),fl(m.z))>=1&&weather.rain<.3){
+      if(T.burns&&!(m.gr&&m.gr[0])&&!m.inv&&!m.tw&&!m.dayOk&&dayVal>.6&&!inW&&skyAt(fl(m.x),fl(m.y+1.7),fl(m.z))>=1&&weather.rain<.3){
         if(m.mem<=0&&!m.shade){for(let k=0;k<14;k++){const sx=fl(m.x+rnd()*16-8),sz=fl(m.z+rnd()*16-8),sy=topSolid(sx,sz);if(sy>0&&Math.abs(sy+1-m.y)<3&&skyAt(sx,sy+2,sz)<1){m.shade=[sx+.5,sz+.5];break}}}
         if(m.shade&&m.mem<=0)goTo(m.shade[0],m.shade[1],T.sp*2.2);
         m.burn+=dt;m.sunB=.3;if(rnd()<dt*8)spawnParts(m.x,m.y+1,m.z,1,{color:0xff8020,size:.2,speed:.5,grav:-2,life:.5,fade:1});if(m.burn>1){m.burn=0;hurtMob(m,2);if(m.dying)continue}}else m.shade=null;
@@ -4977,7 +4977,7 @@ function plBuild(){const P=playerSpec();if(P.key===plM.key&&plM.g)return;plM.key
   const sk=buildSkin(P.sp.key,P.sp.boxes),g=new THREE.Group(),parts={},mat=new THREE.MeshLambertMaterial({map:sk.tex,alphaTest:.5}),mats=[mat],meshes=[];mat.userData.b=new THREE.Color(1,1,1);
   P.sp.boxes.forEach((b,i)=>{let p=parts[b.part];if(!p){p=new THREE.Group();const pv=b.piv||[0,0,0];p.position.set(pv[0]*PX,pv[1]*PX,pv[2]*PX);(b.parent?parts[b.parent]:g).add(p);parts[b.part]=p}
     const geo=new THREE.BoxGeometry(b.s[0]*PX,b.s[1]*PX,b.s[2]*PX);let mm=mat;if(b.col!==undefined){mm=new THREE.MeshLambertMaterial({color:b.col});mm.userData.b=new THREE.Color(b.col);mats.push(mm)}else applyUV(geo,sk.pos[i],sk.W,sk.H);
-    const me=new THREE.Mesh(geo,mm);me.position.set(b.off[0]*PX,b.off[1]*PX,b.off[2]*PX);if(b.rot)me.rotation.set(b.rot[0],b.rot[1],b.rot[2]);me.layers.enable(1);me.userData.om=mm;p.add(me);meshes.push(me)});
+    const me=new THREE.Mesh(geo,mm);me.position.set(b.off[0]*PX,b.off[1]*PX,b.off[2]*PX);if(b.rot)me.rotation.set(b.rot[0],b.rot[1],b.rot[2]);else if(b.paint){const gv=b.s[0]*b.s[1]*b.s[2];if(!(p.userData.gbV>=gv)){p.userData.gbV=gv;p.userData.gb={geometry:{parameters:{width:b.s[0]*PX,height:b.s[1]*PX,depth:b.s[2]*PX}},position:{x:b.off[0]*PX,y:b.off[1]*PX,z:b.off[2]*PX}}}}me.layers.enable(1);me.userData.om=mm;p.add(me);meshes.push(me)});
   const hold=(id,arm,sg)=>{if(!(id>0)||!parts[arm])return;try{const it=itemMesh(id);it.userData.keep=1;const c=it.userData.cube;const shI=IT[id]&&IT[id].shield,fw=!c&&!shI;const hb=fw?Math.min(1.5,(IT[id]&&IT[id].hbig)||1):1;it.scale.setScalar(c?.22:fw?.8*hb:.5);it.position.set(0,-10.5*PX,c?.06:fw?.26*hb:.1);if(fw)it.rotation.set(.55,-Math.PI/2*sg,0);else it.rotation.set(c?0:-.9,c?.6:Math.PI/2*sg,0);it.layers.enable(1);it.material.userData.b=it.material.color.clone();it.userData.om=it.material;parts[arm].add(it);meshes.push(it);mats.push(it.material)}catch(e){}};
   hold(P.hid,'armR',1);hold(offh?offh.id:0,'armL',1);
   g.scale.setScalar(.9);g.rotation.order='YXZ';g.visible=false;scene.add(g);Object.assign(plM,{g,parts,mats,meshes})}
@@ -6200,7 +6200,7 @@ function undTick(dt){
 {const _sw=startWorld;startWorld=function(){undArm.length=0;return _sw.apply(this,arguments)}}
 
 function gHex(c,f){c=c||[200,200,210];f=f||1;return(Math.min(255,c[0]*f|0)<<16)|(Math.min(255,c[1]*f|0)<<8)|Math.min(255,c[2]*f|0)}
-function gBase(p){let best=null,bv=0;if(!p)return null;for(const ch of p.children){if(!ch.isMesh||ch.userData.gear||!ch.geometry||!ch.geometry.parameters)continue;const q=ch.geometry.parameters,v=q.width*q.height*q.depth;if(v>bv){bv=v;best=ch}}return best}
+function gBase(p){let best=null,bv=0;if(!p)return null;if(p.userData.gb)return p.userData.gb;for(const ch of p.children){if(!ch.isMesh||ch.userData.gear||!ch.geometry||!ch.geometry.parameters)continue;const q=ch.geometry.parameters,v=q.width*q.height*q.depth;if(v>bv){bv=v;best=ch}}return best}
 function gBox(m,part,w,h,d,x,y,z,col){const p=m.parts[part];if(!p)return;const mt=new THREE.MeshLambertMaterial({color:col});mt.userData.b=new THREE.Color(col);m.mats.push(mt);const me=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mt);me.position.set(x,y,z);me.userData.gear=1;me.userData.om=mt;p.add(me);m.gearM.push(me)}
 function gCover(m,part,col,from,to,pad){const b=gBase(m.parts[part]);if(!b)return;const q=b.geometry.parameters,h=q.height*(to-from),y=b.position.y-q.height/2+q.height*(from+(to-from)/2);gBox(m,part,q.width+pad,h+pad*.6,q.depth+pad,b.position.x,y,b.position.z,col)}
 function npcGearVis(m){if(!m.gearM)m.gearM=[];for(const me of m.gearM){if(me.parent)me.parent.remove(me);if(me.geometry)me.geometry.dispose()}m.gearM=[];const G=m.npc&&m.npc.gear;if(!G)return;const P=PX;
@@ -9859,7 +9859,7 @@ function dsSmash(x,y,z,o){const d=[-Math.sin(Pl.yaw)*Math.cos(Pl.pitch),Math.sin
 {const _c=cmdRun;cmdRun=function(t){const c=t.trim().replace(/^\//,'').toLowerCase().split(/\s+/)[0];if(c==='burzenie'||c==='zawalanie'){dsOn=dsOn?0:1;try{localStorage.setItem('mb_burz',dsOn?'1':'0')}catch(e){}cmdHist.push('/'+c);cmdHi=cmdHist.length;toast(dsOn?'Zawalanie włączone: wszystko bez podparcia spada.':'Zawalanie wyłączone: bloki mogą wisieć w powietrzu.',4000);return}return _c.apply(this,arguments)}}
 
 /* ================= fix95: online play (two or more browsers, one shared world) ================= */
-const NETV=18,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
+const NETV=19,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
 let netPeer=null,netCode='',netMid=0,netSq=0,netMe='h',netName='',netRx=0,netKill=0,netRxB='',netAs=null,netReal0=null,netT1=0,netT2=0,netT3=0,netTT=0,netPrev=null,netNpl={},netWant=0,netTmp=[],netBq=[],netRidP=null,netChT=0,netCtS='',netCtK='',netCtMy=0,netFur=new Map(),netWk=null,netHC=null,netLast=0,netNid=new Map(),netStat='',netJoinT=0,netByI=new Map();
 const NET=new Map(); /* id -> remote player */
 const netOn=()=>!!netOnF,netR2=v=>Math.round(v*100)/100;
@@ -10003,7 +10003,7 @@ const NETMK=['tame','saddle','hp','love','sheared','sit','life','own','ally','hp
 {const _mk=makeMob;makeMob=function(type,x,y,z,baby,opts){const m=_mk.apply(this,arguments);if(m){if(opts)m.nO=opts;if(netG&&!netRx&&ready)netTmp.push(m)}return m}}
 function netPose(m){const g=m.g,a=[Math.round(m.x*100),Math.round(m.y*100),Math.round(m.z*100),Math.round((g.position.y-m.y)*100),Math.round(g.rotation.x*50),Math.round(g.rotation.y*50),Math.round(g.rotation.z*50),(m.hurtT>0?1:0)|(m.wind>0?2:0)|(m===riding||m.netOwn?4:0)|(m.angry>0||m.npc&&m.npc.angry>0?8:0)|(m.flying?16:0)];
   for(const n of m.nK){const p=m.parts[n];if(!p){a.push(null);continue}const r=p.rotation;a.push(Math.round(r.x*40),Math.round(r.y*40),Math.round(r.z*40))}return a}
-function netInfo(m){let o=m.nO;try{if(o&&JSON.stringify(o).length>1500)o=null}catch(e){o=null}o=Object.assign({},o||{});if(m.hv)o.v=m.hvI;if(m.tame)o.tame=1;if(m.saddle)o.saddle=1;const N=m.npc;return{i:m.nid,y:m.type,b:m.baby?1:0,o,s:m.sc||0,r:m.r,h:m.h,k:m.nK,q:m.hp,nm:m.nm,np:N?{fac:N.fac,job:N.job,hired:N.hired?1:0,ally:N.ally?1:0,bow:N.bow}:0,fem:m.fem?1:0,sh:m.sheared>0?1:0}}
+function netInfo(m){let o=m.nO;try{if(o&&JSON.stringify(o).length>1500)o=null}catch(e){o=null}o=Object.assign({},o||{});if(m.hv)o.v=m.hvI;if(m.gr)o.gr=m.gr;if(m.tame)o.tame=1;if(m.saddle)o.saddle=1;const N=m.npc;return{i:m.nid,y:m.type,b:m.baby?1:0,o,s:m.sc||0,r:m.r,h:m.h,k:m.nK,q:m.hp,nm:m.nm,np:N?{fac:N.fac,job:N.job,hired:N.hired?1:0,ally:N.ally?1:0,bow:N.bow}:0,fem:m.fem?1:0,sh:m.sheared>0?1:0}}
 function netMobsOut(){netByI.clear();for(const m of mobs){if(m.dying)continue;if(!m.nid)m.nid=++netMid;if(!m.nK)m.nK=Object.keys(m.parts);netByI.set(m.nid,m)}netSq2++;
   for(const p of NET.values()){if(!p.rdy)continue;const n=[],a=[],r=[],now=new Set();
     for(const m of mobs){if(m.dying||!m.nid)continue;const d=Math.max(Math.abs(m.x-p.x),Math.abs(m.z-p.z));if(d>(p.seen.has(m.nid)?84:76))continue;now.add(m.nid);const nw=!p.seen.has(m.nid);if(nw){n.push(netInfo(m));p.seen.add(m.nid)}if(m.netOwn===p.id)continue;if(!nw&&d>34&&(netSq2+m.nid)%4)continue;const q=netPose(m),s=q.join();if(p.lst.get(m.nid)===s)continue;p.lst.set(m.nid,s);a.push([m.nid,q])}
@@ -12570,6 +12570,58 @@ function rwMobs(dt){const now=performance.now();for(const m of mobs){const P=m.p
     if(!k&&m.rwZ){m.rwZ=0;P.armR.rotation.z=0;if(P.armL)P.armL.rotation.z=0}if(k)m.rwZ=1;if(k){P.armR.rotation.z=0;if(P.armL)P.armL.rotation.z=0}
     rwPose(P,me,0,own?-10*PX:0,0,L,k,dr,m.rwP,id,m.nockT>0,id===GBOW?undefined:m.nockT>0?0:mobArT(m))}}
 {const _s=shipTick;shipTick=function(dt){const r=_s.apply(this,arguments);if(ready)try{rwMobs(dt)}catch(e){if(!rwMobs.w){rwMobs.w=1;console.warn('rwmobs',e)}}return r}}
+
+/* ===== fix134: monsters sometimes come with random pieces of armour, weapons and shields ===== */
+const GGC={head:[0,4,0,8,8,8],body:[0,6,0,8,12,4],armR:[0,-4,0,4,12,4],armL:[0,-4,0,4,12,4],legR:[0,-6,0,4,12,4],legL:[0,-6,0,4,12,4]},GGQ={head:[0,0,0,8,8,8],body:[0,0,0,8,8,16]},GGP=[['head'],['body','armR','armL'],['legR','legL'],['legR','legL']],ggS={},ggG={};
+/* one small picture per piece of armour, shared by every creature that wears it */
+function ggSkin(id,quad){const key=(quad?'ggq':'gg')+id;if(ggS[key])return ggS[key];const T=IT[id],b=T.col||[200,200,210],t=T.trim||b.map(c=>c*.7),k=T.armor?AKIND(id):0,s=T.armor?T.armor.slot:9,P=p=>armorTex(b,t,k,p),both=(r,l,o,sz,tt,p)=>[{part:r,off:o,s:sz,t:tt,paint:P(p)},{part:l,off:o,s:sz,t:tt,paint:P(p)}];let bx;
+  if(T.shield)bx=shieldBoxes('armL',4,b,t);
+  else if(quad)bx=s===0?[{part:'head',off:[0,2.7,-.2],s:[9,3.8,8.6],t:[8,4,8],paint:P('pauld')},{part:'head',off:[0,2.2,4.2],s:[3.4,5,1],t:[3,5,1],paint:P('arm')},{part:'head',off:[0,5.1,0],s:[1.4,1.6,5],t:[1,2,5],paint:solidP(t.map(v=>v|0),.1)}]
+    :[{part:'body',off:[0,2.5,-1],s:[9.2,4.6,9.4],t:[8,5,9],paint:P('chest')},{part:'body',off:[0,0,5.6],s:[9.3,9.2,2.6],t:[8,8,3],paint:P('pauld')},{part:'body',off:[0,-.2,-4.6],s:[9.1,9,1.3],t:[8,8,1],paint:solidP([74,48,28],.12)},...[-3.4,0,3.4].map(z=>({part:'body',off:[0,5.2,z-1],s:[1.6,1.8,1.8],t:[2,2,2],paint:solidP(t.map(v=>v|0),.1)}))];
+  else if(s===0)bx=helmBoxes(b,t,k,8);
+  else if(s===1)bx=[{part:'body',off:[0,6.6,0],s:[9,10.6,5],t:[8,10,4],paint:armorTex(b,t,k,'chest',k==='human'?[60,80,170]:null)},...both('armR','armL',[0,-.6,0],[4.9,4.8,4.9],[4,4,4],'arm'),...pauldBoxes(b,t,k,4)];
+  else if(s===2)bx=both('legR','legL',[0,-3.6,0],[4.8,7.6,4.8],[4,7,4],'legs');
+  else bx=both('legR','legL',[0,-10.3,.15],[5,3.6,5.2],[4,3,4],'boots');
+  bx=bx.map(q=>q.col===undefined?q:{part:q.part,off:q.off,s:q.s,rot:q.rot,t:q.s.map(v=>Math.max(1,Math.round(v))),paint:solidP([q.col>>16&255,q.col>>8&255,q.col&255],.1)});
+  return ggS[key]={bx,sk:buildSkin(key,bx),C:quad?GGQ:GGC,sh:!!T.shield}}
+/* the same piece fitted to a body of any size */
+function ggGeo(id,part,D,quad){const key=id+(quad?'q':'')+part+D.map(v=>Math.round(v*10)).join();if(ggG[key])return ggG[key];const S=ggSkin(id,quad),C=S.C[part],r=[D[3]/C[3],D[4]/C[4],D[5]/C[5]],P=[],N=[],U=[],I=[],v=new THREE.Vector3(),mx=new THREE.Matrix4(),q=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1);
+  S.bx.forEach((b,i)=>{if(b.part!==part)return;let s,o;if(S.sh){const k=Math.max(.75,Math.min(1.5,D[4]/12));s=b.s.map(e=>e*k);o=[D[0]+D[3]/2+(b.off[0]-2)*k+.35,D[1]+(b.off[1]+4)*k,D[2]+b.off[2]*k]}
+    else{s=[];o=[];for(let a=0;a<3;a++){const big=b.s[a]>=C[3+a]*.9;s[a]=big?D[3+a]+b.s[a]-C[3+a]+(a===0&&part.startsWith('leg')?-.35:.45):b.s[a]*r[a];o[a]=D[a]+(b.off[a]-C[a])*r[a]}}
+    const g=new THREE.BoxGeometry(s[0]*PX,s[1]*PX,s[2]*PX);applyUV(g,S.sk.pos[i],S.sk.W,S.sk.H);q.setFromEuler(new THREE.Euler(...(b.rot||[0,0,0])));mx.compose(v.set(o[0]*PX,o[1]*PX,o[2]*PX),q,one);g.applyMatrix4(mx);const n=P.length/3,A=g.attributes;P.push(...A.position.array);N.push(...A.normal.array);U.push(...A.uv.array);for(const e of g.index.array)I.push(e+n);g.dispose()});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);return ggG[key]=g}
+function ggPiece(m,id){const T=IT[id];if(!T||!m.parts||!T.armor&&!T.shield)return 0;const quad=MT[m.type].model!=='biped'&&!m.npc,L=T.shield?['armL']:quad?[['head'],['body']][T.armor.slot]:GGP[T.armor.slot];if(!L)return 0;let n=0;const key=(quad?'q':'')+id;
+  for(const part of L){const p=m.parts[part],b=p&&gBase(p);if(!b||!p.parent)continue;const q=b.geometry.parameters,D=[b.position.x/PX,b.position.y/PX,b.position.z/PX,q.width/PX,q.height/PX,q.depth/PX];if(quad&&p===m.parts.body&&q.depth<q.height*.7)continue;
+    const S=ggSkin(id,quad);m.ggT=m.ggT||{};let mt=m.ggT[key];if(!mt){mt=m.ggT[key]=new THREE.MeshLambertMaterial({map:S.sk.tex,alphaTest:.5});mt.userData.b=new THREE.Color(1,1,1);m.mats.push(mt)}
+    const me=new THREE.Mesh(ggGeo(id,part,D,quad),mt);me.layers.enable(1);me.userData.om=mt;me.userData.gg=id;p.add(me);m.meshes.push(me);(m.ggM=m.ggM||[]).push(me);n++}return n}
+function ggOff(m,id){if(!m.ggM)return;m.ggM=m.ggM.filter(me=>{if(id&&me.userData.gg!==id)return true;if(me.parent)me.parent.remove(me);const i=m.meshes.indexOf(me);if(i>=0)m.meshes.splice(i,1);return false})}
+/* puts a weapon in the hand; an older one is swapped */
+function ggWeap(m,id){const ar=m.parts.armR;if(!ar||!IT[id])return;m.gearM=m.gearM||[];let old=null;for(const ch of ar.children)if(!ch.isMesh&&!ch.userData.gear&&ch!==m.nock&&ch.visible){old=ch;break}if(old){for(const c of old.children){if(c.isMesh)c.visible=false;if(c.userData.gear)c.userData.gear=0}const me=wItemMesh(m,id);if(me)old.add(me)}else gWeapItem(m,id);m.wItem=id;m.disarmed=0}
+/* g: [helmet, chest, legs, boots, weapon, shield] */
+function ggWear(m,g){m.gr=g.slice();for(let i=0;i<4;i++)if(g[i])ggPiece(m,g[i]);if(g[4])ggWeap(m,g[4]);if(g[5]&&ggPiece(m,g[5]))m.hasShield=1;ggSum(m)}
+function ggSum(m){let a=0,h=0;for(let i=0;i<4;i++){const T=m.gr[i]&&IT[m.gr[i]];if(T&&T.armor){a+=T.armor.pts||0;if(!/leather|elf/.test(AKIND(m.gr[i])))h++}}m.gA=a;m.gMet=h}
+const GGNO=/^tykacz|^olbrzym_|^golem|^kolos|^rycerz_|^paladyn|^aniol|^arcydemon|^polbog|^jajo|^smok|wagonik/,GGNH=/^(wiedzma|nekromanta|tarczownik|kosciej|chief|kapitan_piratow|pirat|grzybolak|wladca)/;
+const ggPick=L=>{let s=0;for(const q of L)s+=q[1];let r=rnd()*s;for(const q of L){r-=q[1];if(r<=0)return q[0]}return L[0][0]};
+const GGW=[[122,10],[123,12],[124,13],[125,2],[114,6],[115,7],[116,7],[110,3],[111,4],[112,3],[118,3],[127,3],[230,6],[231,5],[232,4],[233,8],[W_CLEAVER,4],[W_DAXE,2],[W_KSWORD,2],[W_ESWORD,1]];
+const GGA=[[160,28],[236,22],[164,24],[240,10],[168,4],[180,7],[172,3],[184,3]],GGH=[[HLA[0],26],[240,22],[236,16],[164,16],[180,12],[168,4]];
+function ggRoll(m){const T=MT[m.type],hell=dimOf(m.x)===1,day=Math.min(1,(typeof dayNo==='function'?dayNo():time/DAY)/30),quad=T.model!=='biped';if(rnd()>(quad?.2:.36)+day*.14)return null;const A=hell?GGH:GGA;let mat=ggPick(A);const p=s=>{if(rnd()<.45)mat=ggPick(A);return mat+s},no=GGNH.test(m.type),g=[0,0,0,0,0,0];
+  if(quad){if(rnd()<.8)g[1]=p(1);if(rnd()<.5||!g[1])g[0]=p(0);return g}
+  const full=rnd()<.07;if(!no&&(full||rnd()<.58))g[0]=p(0);if(full||rnd()<.42)g[1]=p(1);if(full||rnd()<.34)g[2]=p(2);if(full||rnd()<.42)g[3]=p(3);
+  const rng2=T.ranged||T.musket||m.role==='arch'||RWG[m.type];if(!rng2&&rnd()<(m.wItem||m.parts.armR&&m.parts.armR.children.some(c=>!c.isMesh)?.22:.5))g[4]=ggPick(GGW);
+  if(!rng2&&!m.hasShield&&g[4]!==232&&rnd()<.24)g[5]=hell?ggPick([[245,2],[246,5],[249,6]]):ggPick([[245,10],[246,6],[249,4],[247,1],[250,2]]);
+  if(!g.some(Boolean))g[no?3:0]=p(no?3:0);return g}
+function ggOk(m){const T=MT[m.type];return(T.cls==='hostile'||T.cls==='raider')&&/^(biped|quad|spider)$/.test(T.model||'')&&!T.giant&&!T.vehicle&&!T.air&&!T.dragon&&!T.foeT&&!T.boss&&!m.npc&&!m.baby&&!m.trial&&!m.fsCrew&&!GGNO.test(m.type)}
+{const _m=makeMob;makeMob=function(type,x,y,z,baby,opts){const m=_m.apply(this,arguments);if(m)try{const g=opts&&opts.gr;if(Array.isArray(g)){if(g.length===6)ggWear(m,g.map(v=>IT[v]?v|0:0))}else if(!netG&&!netRx&&ready&&!(opts&&opts.nogr)&&ggOk(m)){const r=ggRoll(m);if(r){ggWear(m,r);const W=r[4]&&IT[r[4]];if(W)m.dmgMul=(m.dmgMul||1)*(1+Math.min(.75,Math.max(0,(W.dmg||1)-3)*.1))}}}catch(e){if(!ggWear.w){ggWear.w=1;console.warn('gg '+type,e)}}return m}}
+/* armour softens blows, hard pieces spark, and a good hit may tear a piece off */
+{const _h=hurtMob;hurtMob=function(m,dmg,kx,kz,src,att){if(!m||!m.gr||m.dying||netG)return _h.apply(this,arguments);if(m.gA&&dmg>0&&src!=='magic'&&src!=='fall'&&src!=='ap'&&src!=='fire')dmg*=1-Math.min(.68,m.gA*.032)*(src==='boom'||src==='gun'?.6:1);const r=_h.call(this,m,dmg,kx,kz,src,att);
+  try{const pl=att===undefined||att===Pl||att==='player';if(!m.dying&&m.gA&&pl&&dmg>=2.5&&src!=='fire'&&src!=='magic'){const h=inv[sel],ax=h&&IT[h.id]&&IT[h.id].tool==='a';if(rnd()<(ax?.14:.07))ggPop(m,kx,kz)}}catch(e){}return r}}
+function ggDur(id){const d=IT[id].dur||100;return fl(d*(.35+rnd()*.6))}
+function ggPop(m,kx,kz){const L=[0,1,2,3].filter(i=>m.gr[i]);if(!L.length)return;const i=L[fl(rnd()*L.length)],id=m.gr[i];m.gr[i]=0;ggOff(m,id);for(let k=0;k<4;k++)if(m.gr[k]===id)ggPiece(m,id);ggSum(m);const y=m.y+m.h*[.95,.65,.35,.12][i];
+  dropItem(id,1,ggDur(id),m.x,y,m.z,(kx||0)*3+(rnd()-.5)*2,4.5,(kz||0)*3+(rnd()-.5)*2,.8);if(/leather|elf/.test(AKIND(id)))at(m.x,y,m.z,()=>snd('n',700,.14,.4,200));else{sparkFx(m.x,y,m.z,12,1);steelSnd(m.x,y,m.z,1)}fxMsg('Spada: '+nameOf(id)+'!')}
+{const _x=hxMat;hxMat=function(m){return m.gMet&&rnd()<m.gMet*.22?'metal':_x(m)}}
+{const _k=killMob;killMob=function(m){const g=m&&!m.dying&&!netG&&m.gr,r=_k.apply(this,arguments);if(g&&m.dying&&!m.ggD){m.ggD=1;for(let i=0;i<6;i++){const id=g[i];if(!id||i===4&&(m.disarmed||m.wDrop)||rnd()>.13)continue;dropItem(id,1,ggDur(id),m.x,m.y+.7,m.z,(rnd()-.5)*2.5,3.5,(rnd()-.5)*2.5,.4)}}return r}}
+/* hired friends show the real armour too */
+npcGearVis=function(m){if(!m.gearM)m.gearM=[];for(const me of m.gearM){if(me.parent)me.parent.remove(me);if(me.geometry&&!me.userData.gg)me.geometry.dispose()}m.gearM=[];ggOff(m);const G=m.npc&&m.npc.gear;if(!G)return;const ar=m.parts.armR;if(ar)for(const ch of ar.children)if(!ch.isMesh&&!ch.userData.gear&&ch!==m.nock)ch.visible=!G.w;if(G.w&&ar)gWeapItem(m,G.w.id);for(const a of G.a||[])if(a)ggPiece(m,a.id);if(G.sh)ggPiece(m,G.sh.id)};
 
 function frame(now){
   if(!netHid)requestAnimationFrame(frame);
