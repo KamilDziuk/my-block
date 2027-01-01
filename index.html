@@ -9859,7 +9859,7 @@ function dsSmash(x,y,z,o){const d=[-Math.sin(Pl.yaw)*Math.cos(Pl.pitch),Math.sin
 {const _c=cmdRun;cmdRun=function(t){const c=t.trim().replace(/^\//,'').toLowerCase().split(/\s+/)[0];if(c==='burzenie'||c==='zawalanie'){dsOn=dsOn?0:1;try{localStorage.setItem('mb_burz',dsOn?'1':'0')}catch(e){}cmdHist.push('/'+c);cmdHi=cmdHist.length;toast(dsOn?'Zawalanie włączone: wszystko bez podparcia spada.':'Zawalanie wyłączone: bloki mogą wisieć w powietrzu.',4000);return}return _c.apply(this,arguments)}}
 
 /* ================= fix95: online play (two or more browsers, one shared world) ================= */
-const NETV=19,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
+const NETV=20,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
 let netPeer=null,netCode='',netMid=0,netSq=0,netMe='h',netName='',netRx=0,netKill=0,netRxB='',netAs=null,netReal0=null,netT1=0,netT2=0,netT3=0,netTT=0,netPrev=null,netNpl={},netWant=0,netTmp=[],netBq=[],netRidP=null,netChT=0,netCtS='',netCtK='',netCtMy=0,netFur=new Map(),netWk=null,netHC=null,netLast=0,netNid=new Map(),netStat='',netJoinT=0,netByI=new Map();
 const NET=new Map(); /* id -> remote player */
 const netOn=()=>!!netOnF,netR2=v=>Math.round(v*100)/100;
@@ -11963,7 +11963,7 @@ const m3Mul=(c,k)=>c.map(v=>Math.max(0,Math.min(255,Math.round(v*k))));
 /* mean colour of a painted box, so that the added parts match it */
 function m3Avg(sp,b,f){const k=sp.key+'|'+b.part+'|'+(f||'L');if(m3C[k])return m3C[k];let c=[120,100,80];try{const w=Math.max(2,Math.round(b.s[0])),h=Math.max(2,Math.round(b.s[1])),cv=newCanvas(w,h),g=cv.getContext('2d');b.paint(f||'L',g,0,0,w,h,rng(7));const d=g.getImageData(0,0,w,h).data;let n=0,r=0,q=0,z=0;for(let i=0;i<d.length;i+=4)if(d[i+3]>99){r+=d[i];q+=d[i+1];z+=d[i+2];n++}if(n)c=[r/n,q/n,z/n].map(Math.round)}catch(e){}return m3C[k]=c}
 const m3P=(c,v)=>(F,g,x,y,w,h,r)=>nfill(g,x,y,w,h,c,v??.12,r),m3E=(c,e)=>(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,c,.1,r);if(F!=='T'&&F!=='B')nfill(g,x,y+h-1,w,1,e,.08,r)},m3M=c=>(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,c,.08,r);nfill(g,x,y,w,1,m3Mul(c,1.25),.05,r);if(h>2)nfill(g,x,y+h-1,w,1,m3Mul(c,.7),.05,r)};
-const M3SOLD=/^(bandit|archer|chief|straznik_miasta|pirat|pirat_strzelec|kapitan_piratow|lowca|saper|zweglony|tarczownik|polbog_wojny|kolos_piekla)$/,M3UND=/^(zombie|husk|skeleton|stray|ghul|kosciej|upior|topielec|zarazony|mutant|nekromanta|wladca_umarlych|wysmukly|zweglony|potepieniec|demon|golem|grzybolak|tarczownik|troll|goblin)$/,M3SKIP=/^tykacz$|czolg|^cw_|haubica|wyrzutnia|wagonik|jajo|^smok|olbrzym|spider|samolot|smiglowiec|bombowiec|balon|sterowiec|paralotnia|lotnia|eagle/;
+const M3SOLD=/^(bandit|archer|chief|straznik_miasta|pirat|pirat_strzelec|kapitan_piratow|lowca|saper|zweglony|tarczownik|polbog_wojny|kolos_piekla)$/,M3UND=/^(zombie|husk|skeleton|stray|ghul|kosciej|upior|topielec|zarazony|mutant|nekromanta|wladca_umarlych|wysmukly|zweglony|potepieniec|demon|golem|grzybolak|tarczownik|troll|goblin)$/,M3SKIP=/^tykacz|czolg|^cw_|haubica|wyrzutnia|wagonik|jajo|^smok|olbrzym|spider|samolot|smiglowiec|bombowiec|balon|sterowiec|paralotnia|lotnia|eagle/;
 function m3Biped(t,sp){const o=sp.op||{},B=sp.boxes,cnt={},base={};for(const b of B){cnt[b.part]=(cnt[b.part]||0)+1;if(!base[b.part])base[b.part]=b}const h=m3H(sp.key),H=(i,n)=>(h>>>(i*3)&1023)%n,add=(part,off,s,paint,rot)=>B.push({part,off,s,t:s.map(v=>Math.max(1,Math.round(v))),paint,rot});
   const sold=M3SOLD.test(t)||/_(guard|war|soldier|knight|bow)/.test(sp.key),und=M3UND.test(t),civ=!und&&!sold,skin=o.skin||[200,160,130],sh=o.shirt||[110,90,70],pt=o.pants||[70,60,50],so=o.shoe||m3Mul(pt,.6),lea=[92,58,32],dl=[58,38,24],iron=[150,152,162],gold=[222,176,62],ld=/polbog|niebianin|aniol/.test(t);
   /* head */
@@ -12477,61 +12477,136 @@ function wlEnd(m){const D=m.wlD,x=D.x??m.x,z=D.z??m.z,y=m.y,n=wkLow()?14:56,foe=
 /* shots and falling blocks: the world is rebuilt over the next frames, not all at once */
 {const _s=shipTick;shipTick=function(){const l=bmLazy;bmLazy=1;try{return _s.apply(this,arguments)}finally{bmLazy=l}}}
 
-/* ===== fix132: Tykacz – a running clock bomb, heard long before it is seen ===== */
-const TYK='tykacz',TYE=744;
-MT[TYK]={name:'Tykacz',cls:'hostile',hp:20,r:.42,h:1.5,sp:.01,dmg:0,drops:[],snd:TYK,model:'biped',egg:['#3c3a42','#ffb030']};
-MS[TYK]={say:()=>{},hurt:()=>{snd('triangle',1500,.18,.16,700);snd('n',2400,.06,.14)},angry:()=>snd('sawtooth',300,.3,.08,900)};
-MSPEC[TYK]=()=>{const I=[62,60,70],D=[40,38,46],G=[214,160,52],O=[255,130,30],W=[238,228,200];
-  return bipedSpec(TYK,{skin:I,shirt:I,pants:D,shoe:G,sleeve:0,legH:5,bodyH:11,bodyW:12,bodyD:10,armH:8,limbW:3,head:6,sv:.1,
-    face:(g,x,y)=>{rect(g,x,y+1,2,2,'#ffd23c');rect(g,x+4,y+1,2,2,'#ffd23c');rect(g,x+1,y+2,1,1,'#1a0e06');rect(g,x+4,y+2,1,1,'#1a0e06');rect(g,x+1,y+4,4,1,'#ff7a1e');rect(g,x+2,y+4,1,1,'#2a1208');rect(g,x+4,y+4,1,1,'#2a1208')},
-    body:(F,g,x,y,w,h,r)=>{if(F==='T'||F==='B')return;nfill(g,x,y,w,1,G,.1,r);nfill(g,x,y+h-1,w,1,G,.1,r);
-      if(F==='F'){const cx=x+5.5,cy=y+5;for(let i=0;i<w;i++)for(let j=1;j<h-1;j++){const d=Math.hypot(x+i-cx,y+j-cy);if(d<3.4)rect(g,x+i,y+j,1,1,W);else if(d<4.4)rect(g,x+i,y+j,1,1,G)}rect(g,x+5,y+3,1,3,[40,30,26]);rect(g,x+6,y+5,2,1,[200,40,30]);for(const q of[[5,2],[5,8],[2,5],[8,5]])rect(g,x+q[0],y+q[1],1,1,[120,90,50])}
-      else{let i=2+fl(r()*3);for(let j=2;j<h-2;j++){rect(g,x+i,y+j,1,1,O);if(r()<.5)i=Math.max(1,Math.min(w-2,i+(r()<.5?1:-1)))}rect(g,x+w-3,y+3,1,1,G);rect(g,x+w-3,y+h-4,1,1,G)}},
-    extra:[{part:'head',off:[0,7.2,0],s:[2,2.6,2],col:0xd8c8a0}]})};
-GLOW[TYK]={c:0xffc030,s:.12,p:[[-2,3.6,3.3],[2,3.6,3.3]]};if(!MOBLIST.includes(TYK))MOBLIST.push(TYK);
-It(TYE,'Jajo przywołania: Tykacz',{egg:TYK});if(!ALL.includes(TYE))ALL.push(TYE);
+/* ===== fix135: five kinds of Tykacz – running clock bombs, each built from blocks, with moving hands, bells, flames, a cuckoo ===== */
+const TYK='tykacz',TYE=744,TYKL=[TYK,'tykacz_ogien','tykacz_lod','tykacz_jad','tykacz_kuk'],tyIs=m=>!!(m&&TYC[m.type]);
+/* pw: blast, sp: pace, w: where the sparks or smoke come from (in pixels), tick: two pitches */
+const TYC={tykacz:{n:'Tykacz Budzik',k:'budzik',pw:2.8,sp:1,w:[[0,28,-2.6]],egg:['#a82c28','#f0c050'],e:0xffd23c},
+  tykacz_ogien:{n:'Tykacz Palnik',k:'ogien',pw:2.3,sp:1.06,w:[[-4.4,23,-2.6],[4.4,23,-2.6]],egg:['#2c2426','#ff8020'],e:0xffa020},
+  tykacz_lod:{n:'Tykacz Mrozik',k:'lod',pw:1.7,sp:1,w:[[0,27,0]],egg:['#a8d8f4','#ffffff'],e:0x60d8ff},
+  tykacz_jad:{n:'Tykacz Truciciel',k:'jad',pw:1.7,sp:.97,w:[[-2.4,20,-6.4],[2.4,20,-6.4]],egg:['#5c4a30','#80e040'],e:0x90ff40},
+  tykacz_kuk:{n:'Tykacz Kukułka',k:'kukulka',pw:2.1,sp:.94,w:[[2.9,31,-2]],egg:['#8a5a30','#b03428'],e:0xffe090}};
+const tyB3=(part,off,s,paint,rot,piv,parent)=>({part,off,s,t:s.map(v=>Math.max(1,Math.round(v))),paint,rot,piv,parent}),tySd=(part,off,s,paint,rot)=>[1,-1].map(q=>tyB3(part,[off[0]*q,off[1],off[2]],s,paint,rot&&[rot[0],rot[1]*q,rot[2]*q]));
+const tyWd=(c,d)=>(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,c,.12,r);if(F==='T'||F==='B'){for(let i=2;i<w;i+=3)rect(g,x+i,y,1,h,rgb(d));return}for(let j=2;j<h;j+=3)rect(g,x,y+j,w,1,rgb(d));for(let j=0;j<h;j+=3)rect(g,x+((j*5+2)%Math.max(1,w)),y+j,1,2,rgb(d))};
+const tyCr=(c,o,n)=>(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,c,.2,r);for(let k=0;k<(n||2);k++){let i=1+fl(r()*(w-2));for(let j=0;j<h;j++){if(r()<.75)rect(g,x+i,y+j,1,1,rgb(r()<.35?o.map(v=>Math.min(255,v*1.5)):o));if(r()<.55)i=Math.max(0,Math.min(w-1,i+(r()<.5?1:-1)))}}};
+const tySp=(c,d,n)=>(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,c,.12,r);for(let k=0;k<(n||w*h/9);k++)rect(g,x+fl(r()*w),y+fl(r()*h),1,1,rgb(d))};
+/* the clock face: a dial, a raised ring around it and two hands that really turn */
+function tyDial(y,z,face,ring,hand,sec){const R=m3M(ring),Q=3.9;return[tyB3('body',[0,y,z+.25],[8,8,.7],(F,g,x,y1,w,h,r)=>{nfill(g,x,y1,w,h,face,.05,r);if(F!=='F')return;for(const q of[[3,0],[4,0],[3,7],[4,7],[0,3],[0,4],[7,3],[7,4]])rect(g,x+q[0],y1+q[1],1,1,rgb(face.map((v,i)=>v*.45+hand[i]*.45)));for(const q of[[1,1],[6,1],[1,6],[6,6]])rect(g,x+q[0],y1+q[1],1,1,rgb(face.map(v=>v*.86)))}),
+  tyB3('body',[0,y+4.6,z+.5],[6.4,1.3,1.6],R),tyB3('body',[0,y-4.6,z+.5],[6.4,1.3,1.6],R),...tySd('body',[4.6,y,z+.5],[1.3,6.4,1.6],R),...tySd('body',[Q,y+Q,z+.45],[1.7,1.7,1.4],R),...tySd('body',[Q,y-Q,z+.45],[1.7,1.7,1.4],R),
+  tyB3('tyH',[0,1,0],[1,2.6,.5],m3P(hand,.05),0,[0,y,z+.95],'body'),tyB3('tyM',[0,1.5,0],[.8,3.8,.5],m3P(sec,.05),0,[0,y,z+1.45],'body'),tyB3('body',[0,y,z+1.3],[1.4,1.4,1.4],R)]}
+/* legs, body, arms and a head common to all of them */
+function tyBase(C){const{b,l,a,h,f,t}=C;return[tyB3('legR',[0,-2.2,0],[3.6,4.8,4],l,0,[-3,5,0]),tyB3('legL',[0,-2.2,0],[3.6,4.8,4],l,0,[3,5,0]),tyB3('body',[0,5.5,0],[12,11,9],b,0,[0,5,0]),
+  tyB3('armR',[0,-3.4,0],[3,8,3],a,0,[-7.7,14.4,0]),tyB3('armL',[0,-3.4,0],[3,8,3],a,0,[7.7,14.4,0]),tyB3('head',[0,4,0],[8,8,8],h,0,[0,16,0]),
+  ...['legR','legL'].map(p=>tyB3(p,[0,-4.05,.9],[4.6,1.9,6],f)),...['armR','armL'].flatMap(p=>[tyB3(p,[0,.5,0],[4.2,2.8,4.2],t),tyB3(p,[0,-7.4,0],[3.9,2.8,3.9],t)])]}
+const tyEye=(c,d)=>[...tySd('head',[2,4.7,4.15],[2.2,2.2,.7],(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,c,.04,r);if(F==='F')rect(g,x+(w>>1),y+(h>>1),1,1,rgb(d))}),...tySd('head',[2.1,6.4,4.5],[3.2,1,1.1],m3P(d,.1),[0,0,.32])];
+const TYSP={tykacz(){const E=[172,46,42],D=[112,28,28],G=[226,172,60],I=[66,64,76],dyn=(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,[206,54,40],.1,r);if(F!=='T'&&F!=='B'){rect(g,x,y+3,w,2,'#e8dcc0');rect(g,x,y+h-1,w,1,'#7a1c16')}else nfill(g,x,y,w,h,[226,200,150],.1,r)};
+    return[...tyBase({b:tySp(E,D),l:m3M(I),a:m3M(I),h:(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,E,.1,r);if(F!=='T'&&F!=='B')nfill(g,x,y+h-1,w,1,D,.05,r);if(F==='F'){rect(g,x+1,y+6,6,1,'#1c0a0a');for(const i of[1,3,5])rect(g,x+i,y+6,1,1,'#f4ecd0')}},f:m3M(G),t:m3M(G)}),...tyDial(5.6,4.5,[246,238,212],G,[50,40,40],[214,40,30]),
+      tyB3('body',[0,.9,0],[12.8,1.8,9.8],m3M(G)),tyB3('body',[0,10.4,0],[12.8,1.5,9.8],m3M(G)),...tySd('body',[6,5.6,-4.4],[1.3,8,1.3],m3M(G)),
+      ...tySd('body',[4,5.6,-5.9],[2.8,8.4,2.8],dyn),tyB3('body',[0,7.6,-5.9],[11.4,1.3,3.3],m3P([74,48,28],.12)),...tySd('body',[4,10.3,-5.9],[.7,1.6,.7],m3P([222,206,160],.1)),
+      tyB3('tyK',[0,0,-1],[1.2,1.2,3],m3M(G),0,[0,4.6,-4.6],'body'),tyB3('tyK',[0,0,-2.9],[1.4,1.8,1.2],m3M(G)),...tySd('tyK',[2,0,-2.9],[2.8,3.6,1],(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,G,.08,r);if(F==='F'||F==='K')rect(g,x+1,y+1,1,2,'#5a3c10')}),
+      ...tyEye([255,214,70],[60,20,14]),tyB3('head',[0,1.1,4.3],[5.4,1.4,1.1],m3M(G)),tyB3('head',[0,8,0],[8.6,1,8.6],m3M(G)),
+      ...tySd('head',[2.5,9.9,0],[3.9,2.4,3.9],m3M(G)),...tySd('head',[2.5,11.4,0],[2.3,1,2.3],m3M(G.map(v=>Math.min(255,v*1.1)))),tyB3('tyB',[0,1.9,0],[.8,3.8,.8],m3M(I),0,[0,8.2,0],'head'),tyB3('tyB',[0,3.9,0],[2.2,1.3,1.6],m3M(I)),
+      tyB3('head',[0,9.8,-3.2],[1,3.4,1],m3P([222,206,160],.12),[-.25,0,0])]},
+  tykacz_ogien(){const B=[48,40,44],O=[255,120,24],Y=[255,214,80],I=[84,80,90],R=[150,34,26];return[...tyBase({b:tyCr(B,O,3),l:tyCr(B,O,1),a:tyCr(B,O,1),h:(F,g,x,y,w,h,r)=>{tyCr(B,O,F==='F'?0:2)(F,g,x,y,w,h,r);if(F==='F'){nfill(g,x+1,y+5,6,2,O,.12,r);for(const i of[2,4,6])rect(g,x+i,y+5,1,2,'#1a1214');rect(g,x+1,y+5,1,1,'#ffe080')}},f:m3M(I),t:m3M(I)}),
+      ...tyDial(5.6,4.5,[255,168,60],I,[40,20,16],[120,16,10]),...tySd('body',[4.4,13.2,-2.6],[2.4,5.4,2.4],m3M(I)),...tySd('body',[4.4,16,-2.6],[3.4,1.4,3.4],m3M(I)),...tySd('body',[4.4,16.5,-2.6],[1.8,.9,1.8],m3P(O,.2)),
+      ...tySd('body',[2.9,5.8,-6.1],[4.4,8,3.6],m3M(R)),...tySd('body',[2.9,10.2,-6.1],[2,1,2],m3M(I)),tyB3('body',[0,3.6,-6.1],[11,1.2,4.1],m3M(I)),tyB3('body',[0,8,-6.1],[11,1.2,4.1],m3M(I)),tyB3('body',[0,10.9,-5.6],[7,1,1],m3M([190,130,60])),
+      tyB3('body',[0,.7,0],[12.7,1.4,9.7],m3M(I)),...tySd('body',[6.2,5.6,2.4],[.8,7,1.4],m3M(I)),...tySd('body',[6.2,5.6,-1.4],[.8,7,1.4],m3M(I)),...tyEye(Y,[30,20,20]),...tySd('head',[4.3,3,2],[.8,4,1.4],m3M(I)),tyB3('head',[0,7.7,0],[8.8,1.3,8.8],m3M(I)),tyB3('head',[0,1,4.4],[6.6,1.2,1],m3M(I)),
+      tyB3('tyB',[0,1.5,0],[6,3.4,6],tySp([255,110,20],[255,190,60],9),0,[0,8.2,0],'head'),tyB3('tyB',[.3,3.9,.2],[3.8,2.8,3.8],tySp([255,170,40],[255,236,130],6)),tyB3('tyB',[-.4,6,-.2],[1.8,2.2,1.8],m3P([255,236,140],.08)),tyB3('tyB',[-2.9,3,1.9],[1.6,3,1.6],m3P([255,140,30],.15)),tyB3('tyB',[2.8,2.6,-2.2],[1.6,2.6,1.6],m3P([255,140,30],.15))]},
+  tykacz_lod(){const C=[150,206,238],L=[206,238,252],S=[250,252,255],B=[70,130,190],R=[196,44,48],ice=(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,C,.07,r);for(let k=0;k<Math.max(2,w*h/16);k++){const i=fl(r()*w),j=fl(r()*h);rect(g,x+i,y+j,1,1,rgb(L));rect(g,x+Math.min(w-1,i+1),y+Math.max(0,j-1),1,1,rgb(S))}},sh=m3E(L,B);return[...tyBase({b:ice,l:ice,a:ice,h:(F,g,x,y,w,h,r)=>{ice(F,g,x,y,w,h,r);if(F==='F'){rect(g,x+2,y+6,4,1,'#1c4470');rect(g,x+1,y+5,1,1,'#1c4470');rect(g,x+6,y+5,1,1,'#1c4470');rect(g,x+3,y+6,1,1,'#fff')}},f:m3P(S,.05),t:m3P(S,.05)}),
+      ...tyDial(5.2,4.5,[226,246,255],[96,160,214],[24,60,110],[30,110,220]),tyB3('body',[0,11.1,0],[9.6,2.2,9.6],m3E(R,[140,24,30])),tyB3('body',[-3.6,8.1,5.6],[2.2,5.2,1],(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,R,.1,r);rect(g,x,y+1,w,1,'#f4e8e0');rect(g,x,y+3,w,1,'#f4e8e0')},[0,0,-.1]),
+      tyB3('body',[0,11,-5.4],[2.8,9.4,2.8],sh,[-.5,0,0]),...tySd('body',[3.6,8.6,-5.6],[2.3,7.6,2.3],sh,[-.55,0,-.42]),...tySd('body',[2,3.6,-5.4],[1.9,5,1.9],sh,[-.85,0,-.25]),
+      ...[[-4.6,2.4],[-2.2,1.6],[2.4,2.2],[4.8,1.5]].map(q=>tyB3('body',[q[0],-.3-q[1]/2,4.3],[1.2,q[1],1.2],m3P(L,.05))),...['armR','armL'].map((p,i)=>tyB3(p,[i?1.6:-1.6,3,0],[1.6,4.2,1.6],sh,[0,0,i?-.4:.4])),
+      ...tyEye([70,210,255],[30,70,120]),tyB3('head',[0,8.3,0],[9.2,2.2,9.2],m3P(S,.04)),tyB3('head',[-.8,9.9,-.4],[6,1.4,6],m3P(S,.04)),...tySd('head',[3.4,6.6,4.3],[2,1.8,.9],m3P(S,.04)),...[[-2.6,2.2],[-.9,3],[1.1,2],[2.8,2.6]].map(q=>tyB3('head',[q[0],-q[1]/2+.3,3.6],[1,q[1],1],m3P(L,.05))),tyB3('head',[0,3,5],[1.1,1.1,2.4],m3P(L,.06)),
+      tyB3('tyB',[0,1.6,0],[2,3.4,2],sh,0,[0,10.4,0],'head'),...tySd('tyB',[1.8,1,0],[1.5,2.4,1.5],sh,[0,0,-.5])]},
+  tykacz_jad(){const P=[104,80,50],D=[64,48,30],I=[104,112,104],K=[126,138,86],V=[126,226,60],W=(F,g,x,y,w,h,r)=>{tyWd(P,D)(F,g,x,y,w,h,r);for(let k=0;k<w*h/12;k++)rect(g,x+fl(r()*w),y+fl(r()*h),1,1,rgb([88,132,50]))},gl=(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,V,.1,r);rect(g,x,y,1,h,'#d8ffb0');if(h>3)rect(g,x+(w>>1),y+(h>>1),1,1,'#e8ffd0')};
+    return[...tyBase({b:W,l:tySp(K,[84,96,56]),a:tySp(K,[84,96,56]),h:(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,K,.12,r);for(let j=1;j<h;j+=3)rect(g,x,y+j,w,1,rgb([98,110,64]))},f:m3P([58,50,40],.12),t:m3E([86,66,42],D)}),...tyDial(5.6,4.5,[120,214,70],I,[24,40,16],[240,250,200]),
+      ...[1,10].map(y=>tyB3('body',[0,y,0],[12.8,1.3,9.8],m3M(I))),...tySd('body',[2.7,6.6,-6],[3.6,5.6,3.4],gl),...tySd('body',[2.7,10.2,-6],[1.9,2,1.9],gl),...tySd('body',[2.7,11.6,-6],[1.5,1.2,1.5],m3P([150,110,66],.1)),tyB3('body',[0,3.4,-5.8],[10.4,1.2,3.6],m3P(D,.1)),tyB3('body',[0,6.4,-7.9],[10.4,1,.6],m3P(D,.1)),
+      ...[[-5,2.4],[-1.6,1.4],[3.4,3]].map(q=>tyB3('body',[q[0],.2-q[1]/2,4.3],[1.3,q[1],1.1],m3P(V,.1))),...tySd('head',[2,4.8,4.3],[3.4,3.4,1.3],m3M(I)),...tySd('head',[2,4.8,5],[2.1,2.1,.6],gl),tyB3('head',[0,4.9,4.3],[1,1,1],m3M(I)),tyB3('head',[0,4.9,0],[8.6,1.1,8.6],m3P(D,.1)),
+      tyB3('head',[0,1.5,4.9],[3,3,2.2],m3M([70,74,70])),tyB3('head',[0,1.5,6.2],[2,2,.7],m3M(I)),...tySd('head',[3.1,1.2,4.4],[2,2,2.4],m3M([150,60,40])),
+      tyB3('tyB',[0,.7,0],[1.5,1.8,1.5],m3P([232,226,200],.06),0,[-1.8,8,-.8],'head'),tyB3('tyB',[0,2.3,0],[4.4,1.8,4.4],tySp([196,50,40],[250,240,226],5)),tyB3('head',[2.3,8.6,1.4],[1.1,1.4,1.1],m3P([232,226,200],.06)),tyB3('head',[2.3,9.7,1.4],[2.8,1.3,2.8],tySp([150,110,70],[220,200,160],3)),tyB3('head',[1.6,8.4,-2.6],[2.8,.9,2.6],m3P([88,140,52],.15))]},
+  tykacz_kuk(){const P=[164,112,64],D=[108,68,36],R=[176,54,42],G=[226,176,70],L=[84,140,58],roof=(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,R,.1,r);for(let j=0;j<h;j+=3)for(let i=(j/3&1)*2;i<w;i+=4)rect(g,x+i,y+j,1,Math.min(2,h-j),rgb([112,28,24]))};
+    return[...tyBase({b:tyWd(P,D),l:tyWd([128,84,48],[84,52,28]),a:tyWd([128,84,48],[84,52,28]),h:(F,g,x,y,w,h,r)=>{tyWd([182,130,78],D)(F,g,x,y,w,h,r);if(F==='F'){rect(g,x+2,y+4,4,4,'#1a0e08')}},f:m3P([74,46,28],.12),t:m3E([196,148,92],D)}),...tyDial(5.8,4.5,[250,240,214],[112,68,34],[50,30,20],[180,40,30]),
+      tyB3('body',[0,.6,0],[13,1.5,10],m3P(D,.1)),tyB3('body',[0,10.6,0],[13,1.2,10],m3P(D,.1)),...tySd('body',[6.1,5.6,4.2],[1.4,8.6,1.4],m3P(D,.1)),...tySd('body',[5.2,9.6,5.2],[2.6,1.8,1],m3P(L,.14),[0,0,-.5]),
+      tyB3('tyP',[0,-1.2,0],[.7,4.4,.6],m3M(G),0,[0,.6,4.4],'body'),tyB3('tyP',[0,-3.3,0],[2.8,2.8,.9],m3M(G)),...tySd('body',[5,-1,5],[.5,2.4,.5],m3P([90,90,96],.1)),...tySd('body',[5,-2.7,5],[1.5,2.4,1.5],m3E([120,74,40],[80,46,24])),
+      tyB3('body',[0,5.4,-5.4],[8,8,2.4],tyWd([128,84,48],[84,52,28])),tyB3('tyK',[0,0,-1],[1,1,2.6],m3M(G),0,[0,5.4,-6.4],'body'),...tySd('tyK',[1.7,0,-2.4],[2.6,3,.9],m3M(G)),
+      ...tySd('head',[2.5,5.9,4.2],[2.6,2.2,.7],(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,[255,222,110],.05,r);if(F==='F'){rect(g,x+1,y,1,h,rgb(D))}}),...tySd('head',[2.5,7.3,4.6],[3.4,.9,1.1],m3P(D,.1),[0,0,.28]),...tySd('head',[2.5,1.9,4.9],[.6,4,2],m3P([196,148,92],.1),[0,.5,0]),tyB3('head',[0,-.1,4.6],[5.4,.8,1.6],m3P(D,.1)),
+      tyB3('head',[0,8.8,0],[7,2,8],tyWd([182,130,78],D)),tyB3('head',[0,10.5,0],[3.6,1.8,8],tyWd([182,130,78],D)),...tySd('head',[3.5,9.7,0],[8.8,1.5,11],roof,[0,0,-.66]),tyB3('head',[0,12.5,0],[2,1.5,11.6],m3P([112,28,24],.1)),tyB3('head',[2.9,12.6,-2],[2.1,4,2.1],(F,g,x,y,w,h,r)=>{nfill(g,x,y,w,h,[150,80,66],.14,r);if(F!=='T')nfill(g,x,y,w,1,[90,84,84],.1,r)}),
+      tyB3('head',[0,9.9,4.5],[2.2,2.2,.8],m3M(G)),
+      tyB3('tyB',[0,0,1.2],[2.8,2.6,3.4],m3P([255,210,60],.07),0,[0,1.9,0],'head'),tyB3('tyB',[0,.2,3.4],[1.1,.9,1.5],m3P([240,120,30],.06)),tyB3('tyB',[0,1.8,.8],[1,1.2,2],m3P([220,60,40],.08)),...tySd('tyB',[.95,.6,2.95],[.5,.8,.4],m3P([20,16,16],.02))]}};
+for(const k of TYKL){const C=TYC[k];MT[k]={name:C.n,cls:'hostile',hp:20,r:.42,h:1.65,sp:.01,dmg:0,drops:[],snd:k,model:'biped',egg:C.egg};if(k==='tykacz_ogien')MT[k].fireImm=1;
+  MS[k]={say:()=>{},hurt:()=>{if(k==='tykacz_lod'){snd('sine',2300,.2,.16,1500);snd('n',5200,.1,.12)}else if(k==='tykacz_kuk'){snd('square',420,.05,.14,240);snd('n',900,.07,.2)}else{snd('triangle',1500,.18,.16,700);snd('n',2400,.06,.14)}},angry:()=>snd('sawtooth',300,.3,.08,900)};
+  MSPEC[k]=()=>({key:k,legs:['legR','legL'],arms:['armR','armL'],boxes:TYSP[k]()});GLOW[k]={c:C.e,s:.14,p:k==='tykacz_kuk'?[[-2.5,5.9,5],[2.5,5.9,5]]:[[-2,4.7,5],[2,4.7,5]]};if(!MOBLIST.includes(k))MOBLIST.push(k);MGT.add(k);
+  const id=TYE+TYKL.indexOf(k);It(id,'Jajo przywołania: '+C.n,{egg:k});if(!ALL.includes(id))ALL.push(id)}
 /* like at(), but it carries much further */
 function tyAt(x,y,z,R,fn){const dx=x-Pl.x,dz=z-Pl.z,d=Math.hypot(dx,dz,y-Pl.y);if(d>R)return;const l=Math.hypot(dx,dz)||1;sndVol=Math.pow(1-d/R,.9);sndPan=Math.max(-1,Math.min(1,(dx/l*Math.cos(Pl.yaw)-dz/l*Math.sin(Pl.yaw))*.9));try{fn(d)}finally{sndVol=1;sndPan=0}}
-let tyEv=200;
+let tyEv=200,tyLast='';const tyIce=[],tyGas=[];
+/* a point given in the pixels of the model */
+function tyPt(m,p){const s=(m.sc||1)*PX,c=Math.cos(m.g.rotation.y),q=Math.sin(m.g.rotation.y);return[m.x+(p[0]*c+p[2]*q)*s,m.y+p[1]*s,m.z+(p[2]*c-p[0]*q)*s]}
 /* what is under and in front: 0 free, 1 wall, 2 water or a deep fall */
-function tyFree(m,a,L){const x=fl(m.x+Math.sin(a)*L),z=fl(m.z+Math.cos(a)*L),y=fl(m.y+.1);if(SOL[get(x,y+1,z)]||SOL[get(x,y,z)]&&(SOL[get(x,y+2,z)]||SOL[get(fl(m.x),y+2,fl(m.z))]))return 1;for(let k=0;k<6;k++){const b=get(x,y-k,z);if(LIQW[b]||b===LAVA||b===FIRE)return 2;if(SOL[b])return 0}return 2}
+function tyFree(m,a,L){const x=fl(m.x+Math.sin(a)*L),z=fl(m.z+Math.cos(a)*L),y=fl(m.y+.1);if(SOL[get(x,y+1,z)]||SOL[get(x,y,z)]&&(SOL[get(x,y+2,z)]||SOL[get(fl(m.x),y+2,fl(m.z))]))return 1;for(let k=0;k<6;k++){const b=get(x,y-k,z);if(LIQW[b]&&m.type==='tykacz_lod')return 0;if(LIQW[b]||b===LAVA||b===FIRE&&m.type!=='tykacz_ogien')return 2;if(SOL[b])return 0}return 2}
 function tySteer(m,a,dt){m.tyW=(m.tyW||0)-dt;if(m.tyW>0&&!tyFree(m,m.tyA,1.1))return m.tyA;if(!tyFree(m,a,1.1)&&!tyFree(m,a,2))return a;const s=m.tyQ||(m.tyQ=rnd()<.5?1:-1);for(const o of[.5,1,1.5,2.1])for(const q of[s,-s])if(!tyFree(m,a+o*q,1.1)){m.tyQ=q;m.tyA=a+o*q;m.tyW=.35+o*.35;return m.tyA}return a}
-function tyBoom(m,soft){const x=m.x,y=m.y+.8,z=m.z,shot=m.tyK,d=Math.hypot(Pl.x-x,Pl.y-m.y,Pl.z-z);m.tyX=1;removeMob(m);bfxInit();
-  if(soft){fxBlast(x,y,z,1.6);tyAt(x,y,z,90,()=>{snd('n',300,.7,.5,60);snd('sine',70,.8,.4,30)})}else explode(x,y,z,2.8,m);
-  if(d<90){const n=perfLow?12:34;for(let i=0;i<n;i++){const a=rnd()*6.283,s=2+rnd()*6;fxAdd(0,x,y,z,Math.cos(a)*s,3+rnd()*7,Math.sin(a)*s,{s0:.07+rnd()*.09,s1:.06,T:1.2+rnd()*1.2,g:16,b:1,c0:[0xe0a838,0x3e3c46,0xeee4c8][i%3]})}fxRing(x,y,z,5,.5,0xffb040,null,.7)}
-  tyAt(x,y,z,60,()=>{for(let i=0;i<4;i++)snd('triangle',900+rnd()*1400,.25,.07,500,0,.25+i*.13)});
-  if(!soft)for(const q of[[GUNPOWDER,1+fl(rnd()*3)],[COAL,1+fl(rnd()*2)]].concat(shot?[[GOLD,1]]:[]))dropItem(q[0],q[1],0,x,y+.3,z,(rnd()-.5)*3,4,(rnd()-.5)*3,.6);
-  if(!Pl.dead&&d<90)toast(shot?'Tykacz rozbity!':soft?'Tykaczowi skończył się czas. Udało ci się uciec!':d>4?'Uff! Tykacz wybuchł, a ty zdążyłeś uciec.':'Tykacz cię dopadł!',2800)}
+/* frost: water turns to ice, grass whitens */
+function tyFrost(x,y,z,R,T){batchStart();for(let a=-R;a<=R;a++)for(let b=-R;b<=R;b++){if(a*a+b*b>R*R+.5)continue;const X=fl(x)+a,Z=fl(z)+b;for(let Y=fl(y)+(T?0:2);Y>fl(y)-4;Y--){const k=get(X,Y,Z);if(k===AIR||CRS[k])continue;if(k===WATER){if(get(X,Y+1,Z)===AIR){setBlock(X,Y,Z,ICE);if(tyIce.length<400)tyIce.push([X,Y,Z,(T||20)+rnd()*6])}}else if(!T&&k===GRASS)setBlock(X,Y,Z,SNOWGRASS);break}}batchEnd()}
+function tyMini(x,y,z){for(let i=0;i<3;i++){const a=i*2.09+rnd()*.6,m=makeMob('tykacz_kuk',x+Math.sin(a)*.7,y+.3,z+Math.cos(a)*.7,false);if(!m)continue;m.tyMini=1;m.sc=.5;m.g.scale.setScalar(.5);m.r*=.5;m.h*=.5;m.tyT=8+rnd()*3;m.tyD=3;m.vx=Math.sin(a)*6;m.vz=Math.cos(a)*6;m.vy=7;m.kb=.6}}
+const tyLz=f=>{const l=bmLazy;bmLazy=1;try{return f()}finally{bmLazy=l}};
+function tyBoom(m,soft){return tyLz(()=>tyBoom2(m,soft))}
+function tyBoom2(m,soft){const x=m.x,y=m.y+.8,z=m.z,shot=m.tyK,mini=m.tyMini,C=TYC[m.type],ty=m.type,N=C.n,d=Math.hypot(Pl.x-x,Pl.y-m.y,Pl.z-z);m.tyX=1;removeMob(m);bfxInit();
+  if(soft){fxBlast(x,y,z,mini?.8:1.6);tyAt(x,y,z,90,()=>{snd('n',300,.7,.5,60);snd('sine',70,.8,.4,30)})}else explode(x,y,z,mini?1.2:C.pw,m);
+  const hot=mode===0&&!Pl.dead;
+  if(!soft&&!mini){if(ty==='tykacz_ogien'){igniteBlast(x,y,z,4.6);igniteBlast(x,y,z,3);if(hot&&d<5.5)Pl.fireT=Math.max(Pl.fireT||0,4)}
+    else if(ty==='tykacz_lod'){batchStart();extinguish(fl(x),fl(y),fl(z),6);batchEnd();tyFrost(x,y,z,6,0);if(hot&&d<8){addFx('slow',9);hurt(3,x,z,false,'Zamroził cię Tykacz Mrozik.')}for(const o of mobs)if(!o.dying&&!tyIs(o)&&Math.hypot(o.x-x,o.z-z)<6)o.kb=Math.max(o.kb||0,1.5)}
+    else if(ty==='tykacz_jad')tyGas.push({x,y:m.y,z,r:5.2,t:13,T:13,k:0});else if(ty==='tykacz_kuk')tyMini(x,m.y+.4,z)}
+  if(d<90){const n=(perfLow?12:mini?10:34),K={tykacz:[0xe0a838,0xac2e2a,0xeee4c8],tykacz_ogien:[0xff8020,0x302830,0xffd050],tykacz_lod:[0xbfe8ff,0xffffff,0x80c0f0],tykacz_jad:[0x80e040,0x685032,0xb8ff70],tykacz_kuk:[0xa47040,0xb0362a,0xffd23c]}[ty];
+    for(let i=0;i<n;i++){const a=rnd()*6.283,s=2+rnd()*6;fxAdd(ty==='tykacz_ogien'&&i%2?1:0,x,y,z,Math.cos(a)*s,3+rnd()*7,Math.sin(a)*s,{s0:.07+rnd()*.1,s1:.06,T:1.2+rnd()*1.2,g:16,b:1,c0:K[i%3],c1:K[i%3]})}
+    fxRing(x,y,z,mini?2.5:ty==='tykacz_lod'?7.5:5,.5,C.e,null,.7);if(ty==='tykacz_lod'&&!soft)for(let i=0;i<34;i++){const a=rnd()*6.283,s=2+rnd()*5;dsPuff(x,y,z,Math.cos(a)*s,rnd()*2.4,Math.sin(a)*s,.4,1,1.6,0xe8f6ff,.6)}}
+  tyAt(x,y,z,60,()=>{if(mini){snd('sine',900,.12,.2,500);return}if(ty==='tykacz_lod')for(let i=0;i<7;i++)snd('sine',1800+rnd()*2200,.3,.07,1400,0,.1+i*.07);else if(ty==='tykacz_jad')snd('n',5200,2.2,.16,1800,0,.15);else if(ty==='tykacz_ogien')snd('n',700,1.5,.35,160,0,.1);else if(ty==='tykacz_kuk'){snd('sine',700,.2,.2,690,0,.35);snd('sine',540,.3,.2,530,0,.6)}else for(let i=0;i<4;i++)snd('triangle',900+rnd()*1400,.25,.07,500,0,.25+i*.13)});
+  if(mini)return;
+  if(!soft)for(const q of[[GUNPOWDER,1+fl(rnd()*3)],ty==='tykacz_kuk'?[PLANKS,3]:ty==='tykacz_lod'?[ICE,2]:ty==='tykacz_ogien'&&shot?[FIRE_CRYSTAL,1]:[COAL,1+fl(rnd()*2)]].concat(shot?[[GOLD,1]]:[]))dropItem(q[0],q[1],0,x,y+.3,z,(rnd()-.5)*3,4,(rnd()-.5)*3,.6);
+  if(!Pl.dead&&d<90)toast(soft?'Tykaczowi skończył się czas. Udało ci się uciec!':ty==='tykacz_kuk'?'Uwaga! Z Kukułki wyskoczyły trzy małe Tykacze!':ty==='tykacz_jad'?'Trująca chmura! Nie wchodź w zielony dym.':shot?N+' rozbity!':d>4?'Uff! '+N+' wybuchł, a ty zdążyłeś uciec.':N+' cię dopadł!',2800)}
 /* put out by water */
-function tyFizz(m){const x=m.x,y=m.y+1,z=m.z;m.tyX=1;removeMob(m);for(let i=0;i<14;i++)stJet(x,y,z,(rnd()-.5)*.6,.6+rnd()*.5,(rnd()-.5)*.6,1,1);at(x,y,z,()=>{snd('n',3800,1.2,.25,900);snd('triangle',700,.5,.1,160)});dropItem(GUNPOWDER,2,0,x,y,z,0,3,0,.6);dropItem(GOLD,1,0,x,y,z,1,3,0,.6);if(Math.hypot(Pl.x-x,Pl.z-z)<60)toast('Woda zgasiła Tykacza!',2400)}
-{const _k=killMob;killMob=function(m){if(m&&m.type===TYK&&!m.tyX&&!m.dying&&!netG&&m.y>1){m.hp=1;if(!(m.tyF>0))m.tyF=.75;m.tyK=1;return}return _k.apply(this,arguments)}}
+function tyFizz(m){const x=m.x,y=m.y+1,z=m.z;m.tyX=1;removeMob(m);for(let i=0;i<14;i++)stJet(x,y,z,(rnd()-.5)*.6,.6+rnd()*.5,(rnd()-.5)*.6,1,1);at(x,y,z,()=>{snd('n',3800,1.2,.25,900);snd('triangle',700,.5,.1,160)});if(m.tyMini)return;dropItem(GUNPOWDER,2,0,x,y,z,0,3,0,.6);dropItem(GOLD,1,0,x,y,z,1,3,0,.6);if(Math.hypot(Pl.x-x,Pl.z-z)<60)toast('Woda zgasiła Tykacza!',2400)}
+{const _k=killMob;killMob=function(m){if(tyIs(m)&&!m.tyX&&!m.dying&&!netG&&m.y>1){m.hp=1;if(!(m.tyF>0))m.tyF=m.tyMini?.2:.75;m.tyK=1;return}return _k.apply(this,arguments)}}
 function tyRun(m,dt){if(m.tyX0!==undefined&&!(m.kb>0)&&Math.hypot(m.x-m.tyX0,m.z-m.tyZ0)<1){m.x=m.tyX0;m.z=m.tyZ0;m.vx=m.vz=0}try{tyGo(m,dt)}finally{m.tyX0=m.x;m.tyZ0=m.z}}
-function tyGo(m,dt){const dx=Pl.x-m.x,dz=Pl.z-m.z,dy=Pl.y-m.y,d=Math.hypot(dx,dz)||.01;m.atk=9;m.wind=0;m.mem=0;m.goal=null;m.tyT=(m.tyT??55)-dt;
-  const wb=get(fl(m.x),fl(m.y+.4),fl(m.z));if(wb===LAVA)m.tyF=m.tyF||.2;else if(LIQW[wb]){m.tyU=(m.tyU||0)+dt;if(m.tyU>.9){tyFizz(m);return}}else m.tyU=0;
-  if(m.tyF>0){m.tyF-=dt;m.vx=m.vz=0;const u=1-m.tyF/1.15,s=(m.sc||1)*(1+Math.max(0,u)*.25+Math.sin(time*70)*.03);m.g.scale.setScalar(s);for(const k of['armR','armL'])if(m.parts[k])m.parts[k].rotation.x=-2.7+Math.sin(time*40)*.25;if(rnd()<dt*30)stJet(m.x,m.y+1.3,m.z,(rnd()-.5)*.4,.8,(rnd()-.5)*.4,1,.6);if(m.tyF<=0)tyBoom(m);return}
+function tyGo(m,dt){const C=TYC[m.type],mini=m.tyMini,dx=Pl.x-m.x,dz=Pl.z-m.z,dy=Pl.y-m.y,d=Math.hypot(dx,dz)||.01;m.atk=9;m.wind=0;m.mem=0;m.goal=null;m.tyT=(m.tyT??55)-dt;if(mini&&m.kb>0)return;
+  if(m.type==='tykacz_lod'){m.tyI=(m.tyI||0)-dt;if(m.tyI<=0){m.tyI=.12;tyFrost(m.x,m.y-.4,m.z,3,9)}}
+  const wb=get(fl(m.x),fl(m.y+.4),fl(m.z));if(wb===LAVA&&m.type!=='tykacz_ogien')m.tyF=m.tyF||.2;else if(LIQW[wb]){m.tyU=(m.tyU||0)+dt;if(m.type==='tykacz_lod'){if(m.tyU>.1)m.vy=Math.max(m.vy,6)}else if(m.tyU>.9){tyFizz(m);return}}else m.tyU=0;
+  if(m.tyF>0){m.tyF-=dt;m.vx=m.vz=0;const u=1-m.tyF/1.15,s=(m.sc||1)*(1+Math.max(0,u)*.25+Math.sin(time*70)*.03);m.g.scale.setScalar(s);for(const k of['armR','armL'])if(m.parts[k])m.parts[k].rotation.x=-2.7+Math.sin(time*40)*.25;if(rnd()<dt*30)stJet(m.x,m.y+1.3*(m.sc||1),m.z,(rnd()-.5)*.4,.8,(rnd()-.5)*.4,1,.6);if(m.tyF<=0)tyBoom(m);return}
   if(Pl.dead){if(m.tyT<0)tyBoom(m,1);return}
   const far=!m.sees||d>9;if(m.tyT<=0||d>110){if(far){tyBoom(m,1);return}m.tyT=0}
-  if(d<2.6&&Math.abs(dy)<2.6&&m.sees||m.tyT<=0){m.tyF=1.15;tyAt(m.x,m.y,m.z,60,()=>{snd('sawtooth',240,1.15,.13,1700);snd('n',1800,1.15,.16,6500)});toast('UCIEKAJ! Zaraz wybuchnie!',1300);return}
-  if(!m.tyH&&d<17){m.tyH=1;toast('To Tykacz! Biegnij albo zestrzel go z daleka!',2600)}
+  if(d<(mini?1.5:2.6)&&Math.abs(dy)<2.6&&(m.sees||mini)||m.tyT<=0){m.tyF=mini?.55:1.15;tyAt(m.x,m.y,m.z,60,()=>{snd('sawtooth',mini?480:240,m.tyF,.13,1700);snd('n',1800,m.tyF,.16,6500)});if(!mini)toast('UCIEKAJ! Zaraz wybuchnie!',1300);return}
+  if(!m.tyH&&d<17&&!mini){m.tyH=1;toast('To '+C.n+'! '+({tykacz:'Biegnij albo zestrzel go z daleka!',tykacz_ogien:'Podpali wszystko dookoła, uciekaj!',tykacz_lod:'Zamraża wodę i spowalnia, uciekaj!',tykacz_jad:'Zostawia trującą chmurę, uciekaj!',tykacz_kuk:'W środku siedzą trzy małe, uciekaj!'})[m.type],2800)}
   /* a dash, then out of breath: that is your moment */
-  m.tyD=(m.tyD??2)-dt;if(m.tyD<-1.9)m.tyD=4+rnd()*2;const sp=d>30?6:d<13&&m.tyD<0?m.tyD>-1?6.7:3:5;
+  m.tyD=(m.tyD??2)-dt;if(m.tyD<-1.9)m.tyD=4+rnd()*2;const sp=C.sp*(mini?4.6:d>30?6:d<13&&m.tyD<0?m.tyD>-1?6.7:3:5);
   if(d<(m.tyB??1e9)-1.5){m.tyB=d;m.tyG=0}else m.tyG=(m.tyG||0)+dt;if(m.tyG>6&&d>16&&!m.sees&&(m.tyV||0)<3){const p=tySpot(34);m.tyG=0;m.tyB=1e9;m.tyV=(m.tyV||0)+1;if(p){m.x=p[0]+.5;m.y=p[1]+1;m.z=p[2]+.5;m.vx=m.vy=m.vz=0;return}}
   const a=tySteer(m,Math.atan2(dx,dz),dt);if(d>1.2){const x0=m.x,z0=m.z;mvTo(m,m.x+Math.sin(a)*4,m.z+Math.cos(a)*4,sp,dt);if(m.vy===7.5)m.vy=8.8;runAnim(m,dt,sp*1.9);m.g.rotation.y=m.yaw;m.g.position.x=m.x;m.g.position.z=m.z;
     m.tyO=Math.hypot(m.x-x0,m.z-z0)<sp*dt*.3?(m.tyO||0)+dt:0;if(m.tyO>.8){m.tyO=0;m.tyQ=-(m.tyQ||1);m.tyA=a+m.tyQ*1.6;m.tyW=.9}}}
-function tyTick(dt){for(const m of mobs.slice()){if(m.type!==TYK||m.dying||m.tyX)continue;const d=Math.hypot(Pl.x-m.x,Pl.y-m.y,Pl.z-m.z),f=m.tyF>0;
-    m.tyN=(m.tyN||0)-dt;if(m.tyN<=0){m.tyN=f?.075:.15+.62*Math.min(1,Math.max(0,d-3)/45);m.tyS=!m.tyS;m.tyL=1;const s=m.tyS;tyAt(m.x,m.y,m.z,95,()=>{snd('square',s?1320:980,.03,.13,s?1100:800);snd('triangle',s?2300:1700,.05,.24,s?1800:1300);snd('sine',s?120:92,.11,.4,50)});if(d<9)shakeT=Math.max(shakeT,.05)}
-    m.tyL=Math.max(0,(m.tyL||0)-dt*7);for(const q of m.mats)if(q&&q.emissive)q.emissive.setRGB(m.tyL*(f?.9:.45),m.tyL*(f?.5:.18),m.tyL*(f?.3:.03));
-    if(d<50&&rnd()<dt*16)fxAdd(1,m.x+(rnd()-.5)*.1,m.y+1.62,m.z+(rnd()-.5)*.1,(rnd()-.5)*1.6,1+rnd()*1.4,(rnd()-.5)*1.6,{s0:.07,s1:.02,T:.35+rnd()*.3,g:5,c0:0xffe070,c1:0xff6a10});
-    if(!netG&&!m.pup)tyRun(m,dt)}
-  if(mode===0&&!netG&&!Pl.dead&&curDim()===0){tyEv-=dt;if(tyEv<=0){const g=topSolid(fl(Pl.x),fl(Pl.z));if(mobs.some(m=>m.type===TYK)||riding||sailing||indoors()||Pl.y<g-6)tyEv=20;else tyEv=tyCall()?240+rnd()*300:15}}}
+/* the moving parts: hands, bells, key, pendulum, flames, cuckoo */
+function tyAnim(m,dt,f){const P=m.parts,n=performance.now()/1000,q=m.tyC||0,z=m.tyR=(m.tyR||0)+(q*.5236-(m.tyR||0))*Math.min(1,dt*(f?30:16));if(P.tyM)P.tyM.rotation.z=-z;if(P.tyH)P.tyH.rotation.z=-z/12-1;if(P.tyK)P.tyK.rotation.z+=dt*(f?14:2.6);if(P.tyP)P.tyP.rotation.z=Math.sin(n*(f?22:5.5))*.5;
+  const B=P.tyB;if(!B)return;const L=m.tyL||0;if(m.type===TYK)B.rotation.z=(m.tyS?1:-1)*.62*(f?1:Math.max(.25,L));else if(m.type==='tykacz_ogien'){B.scale.set(1+Math.sin(n*17)*.1,(f?1.5:1)+Math.sin(n*13)*.16+L*.22,1+Math.cos(n*15)*.1);B.rotation.y=Math.sin(n*4)*.3}
+  else if(m.type==='tykacz_lod'){B.rotation.y+=dt*(f?9:1.4);B.scale.setScalar(1+L*.2)}else if(m.type==='tykacz_jad')B.scale.set(1+L*.18,1-L*.2,1+L*.18);else{const o=f||m.tyC%6<2?1:0;m.tyZ=(m.tyZ||0)+(o-(m.tyZ||0))*Math.min(1,dt*18);B.position.z=(m.tyZ*3.9+.2)*PX}}
+function tyTock(m){const k=m.type,s=m.tyS,u=m.tyMini?1.7:1,c=m.tyC;if(k==='tykacz_ogien'){snd('square',s?700:520,.04,.13,s?520:380);snd('n',1500,.07,.13,420);snd('sine',s?84:66,.13,.44,40)}else if(k==='tykacz_lod'){snd('sine',s?2700:2050,.14,.2,s?2500:1900);snd('triangle',s?3900:3000,.05,.12,2400);snd('sine',s?130:100,.09,.28,60)}
+  else if(k==='tykacz_jad'){snd('sine',s?240:180,.1,.34,s?560:420);snd('triangle',s?1250:950,.05,.16,700);snd('sine',s?104:84,.12,.36,46)}else if(k==='tykacz_kuk'){snd('square',(s?620:460)*u,.03,.16,300*u);snd('n',1900,.03,.18,700);if(c%6===0){snd('sine',760*u,.17,.24,740*u);snd('sine',590*u,.26,.24,575*u,0,.22)}}
+  else{snd('square',s?1320:980,.03,.13,s?1100:800);snd('triangle',s?2300:1700,.05,.24,s?1800:1300);snd('sine',s?120:92,.11,.4,50)}}
+function tySmoke(m,d,dt){const C=TYC[m.type];if(d>50||rnd()>dt*16)return;const w=C.w[fl(rnd()*C.w.length)],p=tyPt(m,w),s=m.sc||1;if(m.type===TYK)fxAdd(1,p[0],p[1],p[2],(rnd()-.5)*1.6,1+rnd()*1.4,(rnd()-.5)*1.6,{s0:.07,s1:.02,T:.35+rnd()*.3,g:5,c0:0xffe070,c1:0xff6a10});
+  else if(m.type==='tykacz_ogien'){if(rnd()<.5)dsPuff(p[0],p[1],p[2],(rnd()-.5)*.3,1.2+rnd(),(rnd()-.5)*.3,.14,.42,1.1,0x4a4446,.6);else fxAdd(1,p[0],p[1],p[2],(rnd()-.5),1.4+rnd()*1.6,(rnd()-.5),{s0:.08,s1:.02,T:.5+rnd()*.4,g:-1,c0:0xffd060,c1:0xff4010})}
+  else if(m.type==='tykacz_lod')fxAdd(1,p[0]+(rnd()-.5)*.9,p[1]-rnd()*1.2,p[2]+(rnd()-.5)*.9,(rnd()-.5)*.4,-.3-rnd()*.5,(rnd()-.5)*.4,{s0:.05,s1:.02,T:.8+rnd()*.5,g:.5,c0:0xffffff,c1:0xa0dcff});
+  else if(m.type==='tykacz_jad')dsPuff(p[0],p[1],p[2],(rnd()-.5)*.4,.7+rnd()*.6,(rnd()-.5)*.4,.1,.34,1,0x8ce04a,.5);else if(rnd()<.5)dsPuff(p[0],p[1],p[2],.1,.9+rnd()*.5,(rnd()-.5)*.2,.09*s,.34*s,1.3,0xd8d4cc,.55)}
+function tyTick(dt){for(const m of mobs.slice()){if(!tyIs(m)||m.dying||m.tyX)continue;const d=Math.hypot(Pl.x-m.x,Pl.y-m.y,Pl.z-m.z),f=m.tyF>0;
+    m.tyN=(m.tyN||0)-dt;if(m.tyN<=0){m.tyN=f?.075:(m.tyMini?.11:.15)+(m.tyMini?.1:.62)*Math.min(1,Math.max(0,d-3)/45);m.tyS=!m.tyS;m.tyC=(m.tyC||0)+1;m.tyL=1;tyAt(m.x,m.y,m.z,m.tyMini?40:95,()=>tyTock(m));if(d<9&&!m.tyMini)shakeT=Math.max(shakeT,.05)}
+    m.tyL=Math.max(0,(m.tyL||0)-dt*7);if(d<70)tyAnim(m,dt,f);const E=TYC[m.type].e,I=m.tyL*(f?.75:.28);for(const q of m.mats)if(q&&q.emissive)q.emissive.setRGB((E>>16&255)/255*I,(E>>8&255)/255*I,(E&255)/255*I);
+    tySmoke(m,d,dt);if(!netG&&!m.pup)tyRun(m,dt)}
+  for(let i=tyIce.length-1;i>=0;i--){const q=tyIce[i];if((q[3]-=dt)<=0){tyIce.splice(i,1);if(!netG&&get(q[0],q[1],q[2])===ICE)setBlock(q[0],q[1],q[2],WATER)}}
+  for(let i=tyGas.length-1;i>=0;i--){const g=tyGas[i];g.t-=dt;if(g.t<=0){tyGas.splice(i,1);continue}const u=Math.min(1,g.t/3),r=g.r*Math.min(1,(g.T-g.t)*1.4+.3),dp=Math.hypot(Pl.x-g.x,Pl.z-g.z);if(dp<70)for(let n=rnd()<dt*26*u*(perfLow?.4:1)?2:0;n>0;n--){const a=rnd()*6.283,l=Math.sqrt(rnd())*r;dsPuff(g.x+Math.cos(a)*l,g.y+.2+rnd()*1.7,g.z+Math.sin(a)*l,(rnd()-.5)*.5,.12+rnd()*.25,(rnd()-.5)*.5,.55,1.15,1.9,n&1?0x7ed23e:0x5aa82c,.42*u)}
+    g.k-=dt;if(g.k<=0){g.k=.6;if(mode===0&&!Pl.dead&&dp<r&&Math.abs(Pl.y-g.y)<3.5)addFx('poison',3);for(const o of mobs)if(!o.dying&&!tyIs(o)&&MT[o.type].cls!=='npc'&&Math.hypot(o.x-g.x,o.z-g.z)<r&&Math.abs(o.y-g.y)<3.5&&o.hp>1.5&&!MT[o.type].vehicle)o.hp-=.8}}
+  if(mode===0&&!netG&&!Pl.dead&&curDim()===0){tyEv-=dt;if(tyEv<=0){const g=topSolid(fl(Pl.x),fl(Pl.z));if(mobs.some(tyIs)||riding||sailing||indoors()||Pl.y<g-6)tyEv=20;else tyEv=tyCall()?240+rnd()*300:15}}}
 /* it starts somewhere far away and comes running */
 /* a start from which it can really reach you: no water and no cliffs on the way */
 function tySpot(R){let B=null,bs=1e9;for(let i=0;i<10;i++){const p=findSpawn(Pl.x,Pl.z,i*2.4+rnd(),i<6?R:R*.8);if(!p||LIQW[get(p[0],p[1]+1,p[2])]||Math.hypot(p[0]-Pl.x,p[2]-Pl.z)<22)continue;const n=Math.ceil(Math.hypot(p[0]-Pl.x,p[2]-Pl.z)/1.5);let s=0,h=p[1];for(let k=1;k<n;k++){const u=k/n,x=fl(p[0]+(Pl.x-p[0])*u),z=fl(p[2]+(Pl.z-p[2])*u);let y=topSolid(x,z);while(y>1&&(LEAF[get(x,y,z)]||!SOL[get(x,y,z)]))y--;if(LIQW[get(x,y+1,z)])s+=4;if(y-h>1)s+=2;if(h-y>4)s+=4;h=y}if(s<bs){bs=s;B=p}if(!s)break}return B&&(bs<24)?B:null}
-function tyCall(){const p=tySpot(56)||tySpot(46);if(!p)return null;const m=makeMob(TYK,p[0]+.5,p[1]+1,p[2]+.5,false);if(!m)return null;m.yaw=Math.atan2(Pl.x-m.x,Pl.z-m.z);
-  tyAt(m.x,m.y,m.z,110,()=>{snd('triangle',620,1.5,.4,1500);snd('sine',310,1.5,.3,760);snd('n',2600,1.3,.12,5200)});toast('Słyszysz tykanie… Coś biegnie w twoją stronę! (kierunek: '+dirName(p[0]-Pl.x,p[2]-Pl.z)+')',4200);return m}
-{const _s=shipTick;shipTick=function(dt){const r=_s.apply(this,arguments);if(ready)try{tyTick(dt)}catch(e){if(!tyTick.w){tyTick.w=1;console.warn('tyk',e)}}return r}}
-{const _w=startWorld;startWorld=function(){tyEv=150+rnd()*150;return _w.apply(this,arguments)}}
-{const _c=cmdRun;cmdRun=function(t){const a=t.trim().replace(/^\//,'').toLowerCase().split(/\s+/)[0];if(a===TYK){cmdHist.push('/'+a);cmdHi=cmdHist.length;if(netG){toast('Tykacza może wezwać tylko gospodarz.');return}if(!tyCall())toast('Tu nie ma miejsca, z którego mógłby przybiec.');return}return _c.apply(this,arguments)}}
+function tyCall(k){const p=tySpot(56)||tySpot(46);if(!p)return null;if(!k){const L=TYKL.filter(q=>q!==tyLast);k=L[fl(rnd()*L.length)]}tyLast=k;const m=makeMob(k,p[0]+.5,p[1]+1,p[2]+.5,false);if(!m)return null;m.yaw=Math.atan2(Pl.x-m.x,Pl.z-m.z);
+  tyAt(m.x,m.y,m.z,110,()=>{if(k==='tykacz_kuk'){for(let i=0;i<3;i++){snd('sine',760,.2,.5,740,0,i*.75);snd('sine',590,.32,.5,575,0,i*.75+.26)}}else if(k==='tykacz_lod'){for(let i=0;i<8;i++)snd('sine',1500+i*260,.4,.22,1300+i*260,0,i*.11)}else if(k==='tykacz_jad'){for(let i=0;i<7;i++)snd('sine',160+rnd()*120,.16,.5,520,0,i*.17)}else if(k==='tykacz_ogien'){snd('n',500,1.7,.5,2400);snd('sawtooth',90,1.5,.22,240)}else{for(let i=0;i<14;i++)snd('triangle',i&1?1900:1500,.1,.26,1400,0,i*.07)}snd('sine',310,1.5,.25,760)});
+  toast('Słyszysz '+({tykacz:'dzwonienie i tykanie',tykacz_ogien:'tykanie i syk płomieni',tykacz_lod:'szklane, zimne tykanie',tykacz_jad:'bulgotanie i tykanie',tykacz_kuk:'„ku-ku” i drewniane tykanie'})[k]+'… Coś biegnie w twoją stronę! (kierunek: '+dirName(p[0]-Pl.x,p[2]-Pl.z)+')',4200);return m}
+{const _s=shipTick;shipTick=function(dt){const r=_s.apply(this,arguments);if(ready)try{tyLz(()=>tyTick(dt))}catch(e){if(!tyTick.w){tyTick.w=1;console.warn('tyk',e)}}return r}}
+{const _w=startWorld;startWorld=function(){tyEv=150+rnd()*150;tyIce.length=tyGas.length=0;return _w.apply(this,arguments)}}
+{const _c=cmdRun;cmdRun=function(t){const a=t.trim().replace(/^\//,'').toLowerCase().split(/\s+/);if(a[0]===TYK){cmdHist.push('/'+a.join(' '));cmdHi=cmdHist.length;if(netG){toast('Tykacza może wezwać tylko gospodarz.');return}const k=a[1]&&TYKL.find(q=>TYC[q].k.startsWith(a[1].replace('ń','n').replace('ó','o').replace('ł','l').slice(0,3)));if(a[1]&&!k){toast('Rodzaje: budzik, ogien, lod, jad, kukulka.',3000);return}if(!tyCall(k))toast('Tu nie ma miejsca, z którego mógłby przybiec.');return}return _c.apply(this,arguments)}}
 
 /* ===== fix133: bows, crossbows and guns are held the right way round by everybody ===== */
 const rwI={},rwF={},rwA=new THREE.Vector3(),rwB=new THREE.Vector3(),rwC=new THREE.Vector3(),rwM4=new THREE.Matrix4(),rwQ1=new THREE.Quaternion(),rwQ2=new THREE.Quaternion(),rwQ3=new THREE.Quaternion(),rwLM=new THREE.MeshBasicMaterial({vertexColors:true,fog:false});
