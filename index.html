@@ -1371,6 +1371,7 @@ function updateArrows(dt){
       a.vy-=20*st;const dr=1-Math.min(1,st*.15);a.vx*=dr;a.vz*=dr;
       a.x+=a.vx*st;a.y+=a.vy*st;a.z+=a.vz*st;
       const b=get(fl(a.x),fl(a.y),fl(a.z));
+      if(BGA.length&&!SOL[b]&&a.life>.03&&bgArrow(a)){arrows.splice(i,1);done=true;break}
       if(!SOL[b]&&ships.length){const sh=shipPtSolid(a.x,a.y,a.z);if(sh&&shipArrowHit(a,sh)){arrows.splice(i,1);done=true;break}}
       if(seaL.length&&a.life>.03&&LIQW[b]){const sc=seaAt(a.x,a.y,a.z,.1);if(sc){seaHit(sc,a.dmg||5,a.vx,a.vz,'arrow');if(a.mesh)scene.remove(a.mesh);arrows.splice(i,1);done=true;break}}
       if(!SOL[b]&&PR.length&&a.life>.04){const Rb=lbAt(a.x,a.y,a.z);if(Rb){lbArrow(a,Rb);arrows.splice(i,1);done=true;break}}
@@ -2606,7 +2607,7 @@ function sleep(){
   setTimeout(()=>{time=Math.ceil(time/DAY)*DAY+DAY*.02;weather.rain=0;weather.target=0;sl.style.opacity=0;menuOpen=false;toast('Dzień dobry! Punkt odrodzenia ustawiony przy łóżku.');saveNow()},1600);
 }
 function placeOrUse(first){
-  const h=inv[sel],T=h&&IT[h.id];if(first&&!netG){const q=bdAim();if(q){spawnPt={x:q[0]+.5,y:q[1]+1,z:q[2]+.5};sleep();return true}}
+  const h=inv[sel],T=h&&IT[h.id];if(first&&BGA.length&&bgClick())return true;if(first&&!netG){if(0)return true;const q=bdAim();if(q){spawnPt={x:q[0]+.5,y:q[1]+1,z:q[2]+.5};sleep();return true}}
   if(wpnUse(first,h,T))return true;if(first&&T&&(T.jock||T.egg==='kon_szkielet')&&target){jockSpawn(T.egg,target.x+target.n[0]+.5,target.y+target.n[1],target.z+target.n[2]+.5);consumeSel();return true}if(first&&h&&(h.id===PORT_ASH||h.id===PORT_SKY)){placePortalItem(h.id===PORT_ASH?1:2);swing();return true}if(first&&h&&realmUse(h,T))return true;
   if(first&&h&&h.id===DYNAMITE){throwDyn();consumeSel();return true}
   if(first&&T&&T.tool==='g'&&h.l){fireGun(h);return true}
@@ -9886,7 +9887,7 @@ function dsSmash(x,y,z,o){const d=[-Math.sin(Pl.yaw)*Math.cos(Pl.pitch),Math.sin
 {const _c=cmdRun;cmdRun=function(t){const c=t.trim().replace(/^\//,'').toLowerCase().split(/\s+/)[0];if(c==='burzenie'||c==='zawalanie'){dsOn=dsOn?0:1;try{localStorage.setItem('mb_burz',dsOn?'1':'0')}catch(e){}cmdHist.push('/'+c);cmdHi=cmdHist.length;toast(dsOn?'Zawalanie włączone: wszystko bez podparcia spada.':'Zawalanie wyłączone: bloki mogą wisieć w powietrzu.',4000);return}return _c.apply(this,arguments)}}
 
 /* ================= fix95: online play (two or more browsers, one shared world) ================= */
-const NETV=22,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
+const NETV=23,NETURL='https://kamildziuk.github.io/my-block/',NETP='kostkowo-gra-',NETA='ABCDEFGHJKLMNPRSTUWXYZ23456789';
 let netPeer=null,netCode='',netMid=0,netSq=0,netMe='h',netName='',netRx=0,netKill=0,netRxB='',netAs=null,netReal0=null,netT1=0,netT2=0,netT3=0,netTT=0,netPrev=null,netNpl={},netWant=0,netTmp=[],netBq=[],netRidP=null,netChT=0,netCtS='',netCtK='',netCtMy=0,netFur=new Map(),netWk=null,netHC=null,netLast=0,netNid=new Map(),netStat='',netJoinT=0,netByI=new Map();
 const NET=new Map(); /* id -> remote player */
 const netOn=()=>!!netOnF,netR2=v=>Math.round(v*100)/100;
@@ -11424,6 +11425,7 @@ function*tcCity(S,G){const{R,rr,ri,pk,set,at2,box,reg,house,tree,top}=G,P=tcPlan
   yield;if(lt===3){for(const q of[30,50,68])for(let t=0;t<6.283;t+=.006){const u=q+Math.sin(t*3+a2)*5+Math.sin(t*5+a1)*3;P.dot(Math.cos(t)*u,Math.sin(t)*u,1,1,ins)}for(let i=0;i<9;i++){const a=rr()*6.283,b=a+(rr()-.5)*.8;P.line(Math.cos(a)*24,Math.sin(a)*24,Math.cos(b)*78,Math.sin(b)*78,1,1,4,a2+i,ins)}}
   yield;if(lt===4){const c=Math.cos(a1),s=Math.sin(a1);for(let t=-78;t<=78;t+=17)for(const e of[-1,1]){const u=t+ri(-2,2);P.line(c*u,s*u,c*u-s*e*84,s*u+c*e*84,1,1,3,a2+t,ins)}for(const e of[-44,44])P.line(-s*e-c*84,c*e-s*84,-s*e+c*84,c*e+s*84,1,1,4,a1,ins)}
   /* city wall with towers and gates */
+  {const wd=moat&&wl!==LOG,D=gates.map((g,i)=>{const a=m(g.x+1.5,g.z)-m(g.x-1.5,g.z),b=m(g.x,g.z+1.5)-m(g.x,g.z-1.5),l=Math.hypot(a,b)||1;return{x:g.x,z:g.z,nx:a/l,nz:b/l,wh,k:wl===LOG?3:wd?2:(S.seed>>>3)%2}}).filter(g=>O[I(g.x,g.z)]!==2);bgInfo.set(S.k,D)}
   yield;const isR=(x,z)=>O[I(x,z)]===2;for(let z=-R;z<=R;z++)for(let x=-R;x<=R;x++){const q=m(x,z);if(q<=W-4.5||q>W+1)continue;const i=I(x,z),mk=M[i];if(q>W-3&&q<=W){const gate=mk===3||mk===6;if(gate&&!isR(x,z))set(x,0,z,BRU);for(let y=isR(x,z)?1:0;y<=wh;y++){if(gate&&y>0&&y<5)continue;if(isR(x,z)&&y<3){set(x,y,z,PLE);continue}set(x,y,z,wl===LOG&&y<2?COBBLE:rr()<.1&&wl===MUR?MUM:wl)}if(q>W-1)set(x,wh+1,z,wl===LOG?(((x+z)&1)?LOG:PLT):((x+z)&1)?wl:PLM)}if(!mk&&O[i]!==2)O[i]=1}
   yield;const flags=[];const twr=(x,z,h)=>{const rq=sh===0||P.main.n==='sand'?0:1,dx=Math.abs(x)>Math.abs(z)?-Math.sign(x):0,dz=dx?0:-Math.sign(z);P.ob(x-4,z-4,9,9,0,add=>{if(rq)tcRound(add,4,4,3.9,h,flag,wl===LOG?COBBLE:wl,rr()<.75?rf:null,rr,dx,dz);else{tcSquare(add,1,1,7,h,wl===LOG?PLANKS:wl,P.main.n==='sand'?null:rf,flag,wl);for(let y=1;y<=2;y++)add(4+dx*3,y,4+dz*3,AIR)}})};
   yield;for(const g of gates)for(const s of[-1,1]){const x=Math.round(g.x-g.dz*s*7),z=Math.round(g.z+g.dx*s*7);if(Math.max(Math.abs(x),Math.abs(z))<R-4)twr(x,z,wh+5)}
@@ -11446,6 +11448,7 @@ function tcVil(S,G){const{R,rr,ri,pk,set,at2,box,reg,house,tree,top}=G,P=tcPlan(
   const hs=(k,st)=>(x,z,w,d,r)=>house(k,x,z,w,d,r,P.pal(),{st,path:dirt,jet:rr()<.5?1:0}),yard=(k,f)=>(x,z,w,d,r)=>P.ob(x,z,w,d,r,(add,W2,D2)=>tcYard(k,add,W2,D2,rr,f||flag),k!=='hall');
   if(v===3){const cx=Math.round(c*20),cz=Math.round(s*20);for(let z=-R+2;z<R-1;z++)for(let x=-R+2;x<R-1;x++)if(Math.hypot(x-cx,z-cz)<15+Math.sin(Math.atan2(z-cz,x-cx)*4+a2)*2.5)O[I(x,z)]=2}
   if(v===4)for(let z=-R;z<=R;z++)for(let x=-R;x<=R;x++){const d=Math.hypot(x,z);if(d>R-8&&d<=R-3)O[I(x,z)]=d>R-6?2:1}
+  if(v===4)bgInfo.set(S.k,[1,-1].map(e=>({x:Math.round(c*e*(R-7.7)),z:Math.round(s*e*(R-7.7)),nx:c*e,nz:s*e,wh:6,k:3})));
   let ms=null;if(v===5){const x0=-16,z0=8;P.take(x0,z0,31,31);ms=[x0,z0]}
   if(v===0){P.line(0,0,c*66,s*66,1,3,5,a2);P.line(0,0,-c*66,-s*66,1,3,5,a2);P.line(0,0,-s*66,c*66,1,3,5,a1);P.line(0,0,s*66,-c*66,1,3,5,a1);P.dot(0,0,5,2)}
   else if(v===1){for(let t=0;t<6.283;t+=.008)for(const q of[14,33])P.dot(Math.cos(t)*q,Math.sin(t)*q*(q>20?.9:1),1,1,lim);for(let k=0;k<4;k++)P.line(Math.cos(a1+k*1.571)*14,Math.sin(a1+k*1.571)*14,Math.cos(a1+k*1.571)*66,Math.sin(a1+k*1.571)*66,1,3,3,a2);P.take(-9,-9,19,19);for(let x=-6;x<=6;x++)for(let z=-6;z<=6;z++)if(Math.hypot(x,z)<5.5+Math.sin(x+z*2)*.6)O[I(x,z)]=2}
@@ -13782,6 +13785,66 @@ function bdQ(g,x,y,z,sk,tl){const[a,b,two]=bdDir(x,y,z),U=1/16,put=(c,t0,t1,s0,s
     if(h){put(c,0,.09,0,1,0,13,W);put(c,.13,two?.56:.4,.14,.86,8,10,...H)}if(f)put(c,.91,1,0,1,0,10.5,W)}}
 /* the right button on the foot end works like on the bed itself */
 function bdAim(){const cp=Math.cos(Pl.pitch),dx=-Math.sin(Pl.yaw)*cp,dy=Math.sin(Pl.pitch),dz=-Math.cos(Pl.yaw)*cp;for(let t=.3;t<4.5;t+=.08){const x=Pl.x+dx*t,y=Pl.y+1.62+dy*t,z=Pl.z+dz*t,X=fl(x),Y=fl(y),Z=fl(z),b=get(X,Y,Z);if(b&&!CRS[b])return null;if(b||y-Y>.57)continue;for(const[p,q]of LVD.slice(0,4))if(get(X-p,Y,Z-q)===BED){const f=bdDir(X-p,Y,Z-q);if(f[2]&&f[0]===p&&f[1]===q)return[X-p,Y,Z-q]}}return null}
+
+/* ===== fix140: town gates: 0 portcullis, 1 two heavy leaves, 2 drawbridge, 3 palisade gate; open by day, shut at night ===== */
+const bgInfo=new Map();let BGA=[],bgNT=0,bgReq=0;
+const BGHP=[460,320,380,200],BGN=['krata','ciężkie wrota','most zwodzony','brama z pali'],bgDay=()=>{const h=lvH();return h>=5.7&&h<20.35};
+/* box given in cells of its own, so that no texture runs past its tile */
+function bgBox(g,x0,y0,z0,x1,y1,z1,t,t2){for(let X=fl(x0+1e-4);X<x1-1e-4;X++)for(let Y=fl(y0+1e-4);Y<y1-1e-4;Y++){const a=Math.max(0,x0-X),b=Math.min(1,x1-X),c=Math.max(0,y0-Y),d=Math.min(1,y1-Y),Z=fl(z0+1e-4);let p=z0;for(let Q=Z;Q<z1-1e-4;Q++){const e=Math.max(0,z0-Q),f=Math.min(1,z1-Q);shpBox(g,X,Y,Q,[a,c,e,b,d,f,t2===undefined?t:t2,t2===undefined?t:t2,t],.8,.42)}void p}}
+function bgMesh(fn){const g=newG();fn((...a)=>bgBox(g,...a));const m=mkMesh(g,matO);if(m){m.frustumCulled=false;m.visible=false}return m}
+function bgMake(L){const S=L.S,D=bgInfo.get(S.k);L.gt=[];if(!D)return;const sv=TW&&TW.bgt&&TW.bgt[S.k];
+  D.forEach((q,i)=>{const so=(x,z)=>{const t=L.bl(Math.round(x),2,Math.round(z));return t!==255&&SOL[t]&&!LEAF[t]},tx=-q.nz,tz=q.nx,vp=q.k===2?1.15:0,e=s=>{for(let u=0;u<=6.5;u+=.25)if(so(q.x+q.nx*Math.min(vp,1)+tx*u*s,q.z+q.nz*Math.min(vp,1)+tz*u*s))return u-.25;return 0},a=e(-1),b=e(1);if(a<.7||b<.7)return;
+    const G={L,S,i,k:q.k,x:S.x+q.x+.5,z:S.z+q.z+.5,y:L.y,nx:q.nx,nz:q.nz,tx,tz,vp,u0:-a-.5,u1:b+.5,h:4,wh:q.wh,o:1,to:1,mx:BGHP[q.k],hp:BGHP[q.k],br:0,ov:0,sk:0,M:null,snt:-1};const s=sv&&sv[i];if(Number.isFinite(s)&&s>=0&&s<G.mx){G.hp=s;if(s===0)G.br=1}G.o=G.to=bgDay()?1:0;L.gt.push(G)})}
+function bgBuild(G){const w0=G.u0-.35,w1=G.u1+.35,IR=VT.stl,PL=BL[PLANKS].tex[2],LG=BL[LOG].tex[2],LE=BL[LOG].tex[0],M=G.M=[];
+  if(G.k===0)M.push(bgMesh(b=>{for(let u=w0+.1;u<w1;u+=.55){b(u,.12,-.07,u+.15,4.05,.08,IR);b(u+.035,-.02,-.03,u+.115,.14,.04,IR)}for(const y of[.45,1.35,2.25,3.15,3.85])b(w0,y,-.11,w1,y+.16,.11,IR)}));
+  else if(G.k===2){M.push(bgMesh(b=>{b(w0+.3,0,0,w1-.3,4.5,.17,PL);for(const y of[.15,1.45,2.75,4.15])b(w0+.3,y,.17,w1-.3,y+.22,.24,IR);for(const u of[w0+.3,w1-.5])b(u,0,-.06,u+.2,4.5,0,LG)}));const ch=()=>bgMesh(b=>{for(let i=0;i<8;i++)b(-.05-(i&1)*.03,i/8,-.05-(1-(i&1))*.03,.05+(i&1)*.03,(i+.86)/8,.05+(1-(i&1))*.03,IR)});M.push(ch(),ch())}
+  else{const mid=(w0+w1)/2;for(const s of[0,1]){const W=(s?w1-mid:mid-w0)-.004;M.push(bgMesh(b=>{const X=(a,c)=>s?[-c,-a]:[a,c],B=(a,y,z,c,y2,z2,t,t2)=>{const q=X(a,c);b(q[0],y,z,q[1],y2,z2,t,t2)};
+    if(G.k===1){B(0,.03,-.14,W,3.95,.14,PL);for(const y of[.45,1.95,3.25])B(0,y,-.19,W*.93,y+.24,.19,IR);B(W-.3,1.35,.14,W-.2,1.75,.26,IR);for(let u=.35;u<W-.2;u+=.7)for(const y of[1.2,2.7])B(u,y,-.18,u+.14,y+.14,.18,IR)}
+    else{const n=Math.max(2,Math.round(W/.5)),d=W/n;for(let i=0;i<n;i++){const h=3.05+((i*7+s*3)%3)*.14,a=i*d+.02,c=(i+1)*d-.02;B(a,.04,-.2,c,h,.2,LG,LE);B(a+d*.16,h,-.13,c-d*.16,h+.26,.13,LE);B(a+d*.33,h+.26,-.06,c-d*.33,h+.48,.06,LE)}for(const y of[.7,2.2])B(0,y,-.32,W,y+.26,-.2,PL)}}))}}
+  if(G.k===1||G.k===3){G.hg=[w0,w1]}}
+const bgA=new THREE.Matrix4(),bgB=new THREE.Matrix4(),bgC=new THREE.Matrix4(),bgV=new THREE.Vector3();
+/* basis of the gate: x along the wall, y up, z outwards */
+function bgDraw(G){if(!G.M)bgBuild(G);const M=G.M,e=G.o*G.o*(3-2*G.o),sh=G.sk>0?(Math.sin(time*70)*.05+Math.sin(time*43)*.03)*Math.min(1,G.sk*3):0;
+  bgA.set(G.tx,0,G.nx,G.x+G.nx*(G.vp+sh),0,1,0,G.y,G.tz,0,G.nz,G.z+G.nz*(G.vp+sh),0,0,0,1);if(G.tx*G.nz-G.nx*G.tz<0)bgA.elements[0]*=1;
+  const put=(m,B)=>{if(!m)return;m.visible=!G.br;m.matrix.multiplyMatrices(bgA,B);m.matrixWorldNeedsUpdate=true};
+  if(G.k===0){const y=e*3.75,s=Math.min(1,(G.wh+.85-1-y)/4.05);bgB.makeTranslation(0,y,0);bgB.elements[5]=Math.max(.2,s);put(M[0],bgB)}
+  else if(G.k===2){const a=e*1.5708,c=Math.cos(a),s=Math.sin(a);bgB.makeRotationX(a);bgB.setPosition(0,.07-.0*c,.18*(1-e));put(M[0],bgB);for(const j of[0,1]){const u=j?G.u1-.05:G.u0+.05,y0=4.9,z0=.2,y1=.07+c*4.2,z1=.18*(1-e)+s*4.2+.1,dy=y1-y0,dz=z1-z0,l=Math.max(.05,Math.hypot(dy,dz));bgB.set(1,0,0,u,0,dy,-dz/l,y0,0,dz,dy/l,z0,0,0,0,1);put(M[1+j],bgB)}}
+  else for(const j of[0,1]){const a=(j?-1:1)*e*1.62*-1;bgB.makeRotationY(-a);bgB.setPosition(G.hg[j],0,0);put(M[j],bgB)}}
+/* ---- does a body touch a shut gate ---- */
+function bgHit(x,y,z,r,h){for(const G of BGA){const a=x-G.x,b=z-G.z;if(a>9||a<-9||b>9||b<-9||G.br||G.o>.55&&G.k||G.o>.97)continue;const v=a*G.nx+b*G.nz-G.vp;if(v>.24+r||v<-.24-r)continue;const u=a*G.tx+b*G.tz;if(u+r<G.u0-.3||u-r>G.u1+.3)continue;if(y<G.y+4.1&&y+h>G.y+(G.k?0:G.o*3.75))return G}return null}
+{const _hb=hitsBox;hitsBox=function(px,py,pz,r,h){return _hb(px,py,pz,r,h)||BGA.length>0&&!!bgHit(px,py,pz,r,h)}}
+{const _l=los;los=function(ax,ay,az,bx,by,bz){if(BGA.length)for(const G of BGA){if(!G.k||G.br||G.o>.55)continue;const p=(ax-G.x)*G.nx+(az-G.z)*G.nz-G.vp,q=(bx-G.x)*G.nx+(bz-G.z)*G.nz-G.vp;if(p*q>=0)continue;const t=p/(p-q),x=ax+(bx-ax)*t-G.x,z=az+(bz-az)*t-G.z,u=x*G.tx+z*G.tz,y=ay+(by-ay)*t;if(u>G.u0&&u<G.u1&&y<G.y+4)return false}return _l(ax,ay,az,bx,by,bz)}}
+function bgArrow(a){const G=bgHit(a.x,a.y,a.z,.05,.1);if(!G||!G.k)return false;scene.remove(a.mesh);at(a.x,a.y,a.z,S.thunk);if(a.fire)bgHurt(G,4);return true}
+/* residents and wagons wait in front of a shut gate */
+{const _s=lvStep;lvStep=function(m,p,sp,dt){if(!BGA.length||!m.lv)return _s(m,p,sp,dt);const x=m.x,y=m.y,z=m.z,w=m.walk,r=_s(m,p,sp,dt);if(m.y<m.lv.L.y+4&&bgHit(m.x,m.y,m.z,m.lv.wg?1.9:.25,1.7)){const G=bgHit(x,y,z,m.lv.wg?1.9:.25,1.7);if(!G){m.x=x;m.y=y;m.z=z;m.walk=w;return false}}return r}}
+/* ---- damage ---- */
+function bgSave(G){if(!TW||netG)return;const T=TW.bgt||(TW.bgt={}),L=G.L.gt;if(L.every(g=>g.hp>=g.mx)){delete T[G.S.k];return}const a=[];for(const g of L)a[g.i]=g.hp>=g.mx?-1:Math.round(g.hp);for(let i=0;i<a.length;i++)if(a[i]===undefined)a[i]=-1;T[G.S.k]=a}
+function bgHurt(G,d){if(netG||G.br||d<=0)return;G.hp=Math.max(0,G.hp-d);G.sk=.45;G.hT=time;bgFx(G,d);if(G.hp<=0){G.br=1;bgBreak(G)}bgSave(G);G.snt=-1}
+function bgFx(G,d){at(G.x,G.y+1.5,G.z,()=>{if(G.k===0){snd('square',190+rnd()*60,.22,.12,90);snd('triangle',820+rnd()*200,.3,.09,500);snd('n',1800,.08,.16,500)}else{snd('n',180,.2,.4,60);snd('sine',78,.25,.35,44)}});const n=Math.min(9,2+fl(d/5));for(let i=0;i<n;i++){const u=G.u0+rnd()*(G.u1-G.u0),y=.4+rnd()*2.4;spawnParts(G.x+G.tx*u+G.nx*(G.vp+.3),G.y+y,G.z+G.tz*u+G.nz*(G.vp+.3),1,{color:G.k===0?0xffd080:rnd()<.5?0x9a7040:0x6a4a28,size:.1+rnd()*.08,speed:2.4,grav:9,life:.8})}}
+function bgBreak(G){const id=G.k===0?IRON_ORE:G.k===3?LOG:PLANKS,sx=G.nx,sz=G.nz;for(let u=Math.ceil(G.u0);u<=G.u1;u++)for(let y=0;y<4;y++)if(rnd()<.8)dsCube(fl(G.x+G.tx*u+sx*G.vp),G.y+y,fl(G.z+G.tz*u+sz*G.vp),id,-sx*3,0,-sz*3,.7);at(G.x,G.y+1,G.z,()=>{sfxBoom(G.x,G.y,G.z,2.4);for(let i=0;i<9;i++)snd('n',260+rnd()*900,.08+rnd()*.1,.22,120,undefined,i*.05)});if(Math.hypot(Pl.x-G.x,Pl.z-G.z)<90)toast((G.S.name||'Miasto')+': '+(G.k===0?'krata wyłamana!':G.k===2?'most zwodzony strzaskany!':'brama wyłamana!'),3800)}
+{const _e=explode;explode=function(x,y,z,pw){const r=_e.apply(this,arguments);if(!netG)for(const G of BGA)if(!G.br){const d=Math.hypot(x-G.x,z-G.z);if(d<pw+3.5&&Math.abs(y-G.y)<pw+4)bgHurt(G,pw*42*Math.max(.15,1-d/(pw+4)))}return r}}
+/* ---- opening on request ---- */
+function bgOpen(G,s){if(G.br)return;G.ov=Math.max(G.ov,time+s)}
+function bgAsk(G,who){if(G.br){if(!who)toast('Brama jest rozbita – mieszkańcy ją naprawią.',2500);return}if(G.to>.5&&G.o>.9){return}const foe=mobs.some(m=>lvFoe(m)&&Math.hypot(m.x-G.x,m.z-G.z)<11);const g=mobs.find(m=>m.lv&&m.lv.r&&m.lv.r.g&&Math.hypot(m.x-G.x,m.z-G.z)<26);if(foe){if(!who)toast('„Nie otworzymy, potwory są pod bramą!”',3000);if(g)lvSay(g,'Nie teraz! Potwory pod bramą!',1);return}bgOpen(G,7);if(g)lvSay(g,lvPk(['Otwierać! Swój!','Wchodź prędko!','Uchylcie bramę!']),1);if(!who)toast('Strażnik uchyla bramę. Przechodź, zaraz ją zamkną.',3000)}
+function bgClick(){const cp=Math.cos(Pl.pitch),dx=-Math.sin(Pl.yaw)*cp,dy=Math.sin(Pl.pitch),dz=-Math.cos(Pl.yaw)*cp,N=BGA.filter(G=>Math.hypot(G.x-Pl.x,G.z-Pl.z)<14);if(!N.length)return false;let G=null;if(tMob&&tMob.lv&&tMob.lv.r&&tMob.lv.r.g)G=N.find(g=>g.o<.5);else if(tMob&&netG&&tMob.type==='straznik_miasta')G=N.find(g=>g.o<.5);else if(!tMob)for(let t=.3;t<5.5&&!G;t+=.15){const x=Pl.x+dx*t,y=Pl.y+1.62+dy*t,z=Pl.z+dz*t;if(SOL[get(fl(x),fl(y),fl(z))])break;const g=bgHit(x,y,z,.08,.1);if(g&&g.o<.5)G=g}if(!G)return false;swing();if(netG){netCast({t:'bgt',o:[G.S.k,G.i]});return true}bgAsk(G);return true}
+/* ---- every frame ---- */
+function bgTick(dt){BGA=[];if(!TW||curDim())return;for(const L of lvT.values()){if(!L)continue;if(!L.gt)bgMake(L);for(const G of L.gt)BGA.push(G)}if(!BGA.length)return;const day=bgDay();
+  for(const G of BGA){G.ct=(G.ct||0)-dt;if(G.sk>0)G.sk-=dt;if(G.ct<=0){G.ct=.25;const L=G.L;
+      if(!netG){let want=day?1:0;let fN=0,fI=0;if(L.H)for(const o of L.H){if(o.dying)continue;const a=o.x-G.x,b=o.z-G.z,v=a*G.nx+b*G.nz;if(o.lvO||v>0){if(a*a+b*b<30*30)fN++}else fI++}if(day&&fN>1&&!fI||L.sg&&day)want=0;if(G.ov>time&&!(fN&&G.ov<time+1e3&&!day&&fN>0&&mobs.some(m=>lvFoe(m)&&Math.hypot(m.x-G.x,m.z-G.z)<9)))want=1;
+        /* townsfolk and wagons on their way through */if(!want||G.to>.5&&!day)for(const m of L.ms.concat(L.wg.map(w=>w.m).filter(Boolean))){const a=m.x-G.x,b=m.z-G.z,v=a*G.nx+b*G.nz-G.vp,u=a*G.tx+b*G.tz,wg=!!m.lv.wg;if(Math.abs(v)>(wg?9:3)||u<G.u0-1||u>G.u1+1)continue;const hd=Math.sin(m.yaw)*G.nx+Math.cos(m.yaw)*G.nz;if(hd*v<-.2&&!fN){bgOpen(G,wg?6:2.5);want=1;break}}
+        /* never on somebody's head */if(!want&&G.o>.05)for(const m of[Pl].concat(mobs)){if(m===Pl&&Pl.dead||m.dying)continue;const a=m.x-G.x,b=m.z-G.z;if(a*a+b*b>40||Math.abs(m.y-G.y)>3.5)continue;const v=a*G.nx+b*G.nz-G.vp,u=a*G.tx+b*G.tz,r=(m.lv&&m.lv.wg?2.4:(m.r||.3))+.45;if(Math.abs(v)<r&&u>G.u0-.3&&u<G.u1+.3){want=1;break}}
+        if(want!==G.to){G.to=want;G.snt=-1;const g=L.ms.find(m=>m.lv.r.g&&Math.hypot(m.x-G.x,m.z-G.z)<24);if(g&&G.ov<time)lvSay(g,want?lvPk(['Otwierać bramę!','Świta! Podnieść wrota!','Droga wolna!']):lvPk(['Zamykamy bramę!','Noc idzie, zamykać!','Ryglować wrota!']),1)}
+        /* quiet again: the gate is mended */if(G.hp<G.mx&&!(L.H&&L.H.length)&&time-(G.hT||0)>20){const was=G.br;G.hp=Math.min(G.mx,G.hp+G.mx/(G.br?70:110)*.25);if(G.br&&G.hp>=G.mx*.98){G.br=0;G.hp=G.mx;G.o=1;at(G.x,G.y+1,G.z,()=>{for(let i=0;i<4;i++)snd('n',900,.06,.25,300,undefined,i*.16)})}if(was!==G.br||G.hp===G.mx||rnd()<.03){bgSave(G);G.snt=-1}}}
+      else if(!(G.nt>time-9))G.to=day?1:0}
+    if(G.o!==G.to){const s=G.k===2?.42:G.k===0?.5:.6,o=G.o;G.o=G.to>o?Math.min(1,o+dt*s):Math.max(0,o-dt*s*(G.k===0?1.25:1));G.cl=(G.cl||0)-dt;if(G.cl<=0&&!G.br&&Math.hypot(G.x-Pl.x,G.z-Pl.z)<60){G.cl=G.k===0||G.k===2?.11:.42;at(G.x,G.y+2,G.z,()=>{if(G.k===0||G.k===2){snd('square',520+rnd()*260,.035,.05,300);snd('n',2600,.03,.07,1200)}else snd('sawtooth',78+rnd()*30,.34,.05,58+rnd()*20)})}if(G.o===0||G.o===1&&G.k===2)at(G.x,G.y+1,G.z,()=>{if(!G.br){snd('n',160,.22,.42,50);snd('sine',60,.3,.35,36);if(G.k===0)snd('triangle',640,.5,.09,420)}})}
+    if(Math.hypot(G.x-Pl.x,G.z-Pl.z)<150)bgDraw(G);else if(G.M)for(const m of G.M)if(m)m.visible=false}
+  /* the host tells the guests */if(netOnF&&!netG){bgNT-=dt;if(bgNT<=0||BGA.some(G=>G.snt<0)){if(bgNT<=0)bgNT=4;const B={};for(const G of BGA){G.snt=1;(B[G.S.k]=B[G.S.k]||[]).push([G.i,G.to,G.br?0:Math.max(1,Math.round(G.hp/G.mx*100))])}netCast({t:'bgt',g:B})}}}
+function bgFree(L){for(const G of L.gt||[])if(G.M){for(const m of G.M)if(m){scene.remove(m);m.geometry.dispose()}G.M=null}}
+{const _f=lvFree;lvFree=function(L){bgFree(L);return _f.apply(this,arguments)}}
+{const _t=lvTick;lvTick=function(dt){const r=_t.apply(this,arguments);bgTick(dt);return r}}
+{const _w=startWorld;startWorld=function(){for(const L of lvT.values())if(L)bgFree(L);BGA=[];return _w.apply(this,arguments)}}
+{const _i=twInit;twInit=function(s){const r=_i.apply(this,arguments),q=s&&s.tw&&s.tw.bgt;if(TW){TW.bgt={};if(q&&typeof q==='object')for(const k of Object.keys(q).slice(0,200))if(/^[\w,-]{1,24}$/.test(k)&&Array.isArray(q[k]))TW.bgt[k]=q[k].slice(0,8).map(v=>Number.isFinite(v)?v:-1)}return r}}
+{const _n=netShared;netShared=function(o,from){if(o.t!=='bgt')return _n.apply(this,arguments);if(netG){if(from||!o.g||typeof o.g!=='object')return;for(const G of BGA){const A=Object.prototype.hasOwnProperty.call(o.g,G.S.k)&&o.g[G.S.k];if(!Array.isArray(A))continue;const q=A.find(q=>Array.isArray(q)&&q[0]===G.i);if(!q)continue;G.to=q[1]?1:0;G.nt=time;const b=q[2]===0?1:0,hp=Math.max(0,Math.min(100,+q[2]||0))/100*G.mx;if(b&&!G.br){G.br=1;bgBreak(G)}else if(!b)G.br=0;if(hp<G.hp-1&&!b){G.sk=.4;bgFx(G,10)}G.hp=hp}}else if(from&&Array.isArray(o.o)&&time>bgReq){bgReq=time+.5;const G=BGA.find(G=>G.S.k===o.o[0]&&G.i===o.o[1]);if(G)bgAsk(G,from)}}}
 
 function frame(now){
   if(!netHid)requestAnimationFrame(frame);
